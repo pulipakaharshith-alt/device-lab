@@ -18,3 +18,15 @@ npm run dist        # signs with our Developer ID, notarizes, writes dist/Device
 ```
 `npm start` runs it unpackaged for development.
 
+
+## Releasing the Mac app
+
+GitHub builds it: **Actions > Release Mac app > Run workflow**, with a new tag like `v0.1.1` (bump `version` in
+`app/package.json` first). It builds on an Apple silicon runner, checks that the helper runs from inside the
+packaged app, and attaches `Device-Lab-arm64.dmg` to the release. The download link
+`releases/latest/download/Device-Lab-arm64.dmg` always points at the newest one.
+
+Without Apple secrets the app is ad-hoc signed, so the first open needs **Open Anyway** in System Settings.
+To remove that step, join the Apple Developer Program and add these repository secrets: `CSC_LINK` (Developer ID
+Application certificate as base64 .p12), `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and
+`APPLE_TEAM_ID`. The next release is then signed and notarized automatically.

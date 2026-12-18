@@ -121,6 +121,7 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI
 .vyb .by{color:#c9d2e6;font-size:14px}
 .connect h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
 .connect>p{color:var(--mute);margin:0 0 22px;max-width:70ch}
+.dl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px}.dl .btn{display:inline-flex;align-items:center;text-decoration:none}.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mute)}.dl small{color:var(--mute);font-size:14px;flex-basis:100%}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;max-width:1240px}
 .step{background:var(--card);border-radius:16px;padding:18px}
 .step h3{font-size:18px;margin-bottom:6px}
@@ -262,6 +263,7 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI
 <section class="band connect" id="connect">
   <h2>Run it live on your Mac</h2>
   <p>Device lab runs your website on your own Mac and shows it here at every width while your AI builds it. Your AI connects through MCP, so you can switch between Claude Code, Codex, Cursor and Antigravity and they all see the same screens and notes. iPhone and Android simulators are optional.</p>
+  <div class="dl" data-public><a class="btn" href="https://github.com/pulipakaharshith-alt/device-lab/releases/latest/download/Device-Lab-arm64.dmg">Download for Mac</a><a class="btn line" href="https://github.com/pulipakaharshith-alt/device-lab">View on GitHub</a><small>Free, for Macs with Apple silicon (M1 or newer). Developers can also run it from source with the steps below.</small></div>
   <div class="steps" id="steps"></div>
   <p class="demo" id="demoNote">This page is a demo. The devices and the AI are simulated, so nothing is built or pushed. Start the helper and open it at 127.0.0.1:4545 for the real thing.</p>
 </section>

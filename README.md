@@ -7,7 +7,7 @@
 Claude Code, Codex, Cursor, Antigravity or any MCP AI writes the code. You watch it happen on desktop, tablet and phone
 side by side, click anything to change it, and undo any step. Free, and it runs on your own Mac.
 
-[**Try the live demo**](https://findvyb.com/devicelab) · [Quick start](#quick-start) · [Templates](#templates) · [Full guide](docs/GUIDE.md)
+[**Download for Mac**](https://github.com/pulipakaharshith-alt/device-lab/releases/latest/download/Device-Lab-arm64.dmg) · [Try the live demo](https://findvyb.com/devicelab) · [Quick start](#quick-start) · [Templates](#templates) · [Full guide](docs/GUIDE.md)
 
 [![Tests](https://github.com/pulipakaharshith-alt/device-lab/actions/workflows/test.yml/badge.svg)](https://github.com/pulipakaharshith-alt/device-lab/actions/workflows/test.yml)
 ![Free](https://img.shields.io/badge/price-free-2ea44f)
@@ -41,7 +41,7 @@ appears, and tell the AI what to fix by clicking on it.
 
 ## Quick start
 
-**Websites need only Node 18+ and git.** No Xcode, no Android Studio.
+Prefer the terminal, or not on a Mac? Run it from source. **Websites need only Node 18+ and git.** No Xcode, no Android Studio.
 
 ```sh
 git clone https://github.com/pulipakaharshith-alt/device-lab.git
@@ -115,8 +115,17 @@ The [full guide](docs/GUIDE.md) covers every tool, `lab.json` options, phone app
 
 ## Mac app
 
-A Mac app with a one-click setup checklist (Node and Git, plus optional Xcode and Android) is on the way. Until
-then, the quick start above runs the same thing. To build the app yourself, see [docs/MAINTAINERS.md](docs/MAINTAINERS.md).
+**[Download Device Lab for Mac](https://github.com/pulipakaharshith-alt/device-lab/releases/latest/download/Device-Lab-arm64.dmg)** (free, Apple silicon: M1 or newer)
+
+1. Open the DMG and drag **Device Lab** to Applications.
+2. Open it. If macOS says it can't check the app, press **Done**, then go to **System Settings > Privacy & Security**,
+   scroll down and press **Open Anyway**. You only do this once.
+3. The setup window checks Node and Git (all a website needs) and gives one button for anything missing.
+   iPhone and Android are optional, under *Also build iPhone or Android apps*.
+4. Pick your project (or **Sign in with GitHub** and open a repo), press **Connect** next to your AI, and open the wall.
+
+All releases are on the [Releases page](https://github.com/pulipakaharshith-alt/device-lab/releases). To build the app
+yourself, see [docs/MAINTAINERS.md](docs/MAINTAINERS.md).
 
 ## Contributing
 
