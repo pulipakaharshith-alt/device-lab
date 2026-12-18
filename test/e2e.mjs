@@ -83,6 +83,7 @@ await check('Wall opens live, on the Website tab, with no page errors', async ()
   await until(() => page.locator('#proj').textContent().then(t => /site/.test(t)), 'project name not shown');
   ok(await page.locator('#tabs [data-p="web"]').getAttribute('aria-selected') === 'true', 'Website tab is not selected first');
   ok(!pageErrors.length, pageErrors.join(' | '));
+  ok(await page.locator('#about').isHidden() && await page.locator('footer.vyb').isHidden(), 'website text and VYB note should only show on the public page');
 });
 await check('"Start website" shows the site at three widths', async () => {
   await page.locator('#webStart').click();

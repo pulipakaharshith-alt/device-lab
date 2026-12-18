@@ -3,8 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Device lab</title>
-<meta name="claude:search" content="A device wall that shows one app live on several simulated iPhones and Android phones while an AI coding agent builds and tests it. You can pause the agent, type instructions, click any button on any screen to ask for a change, switch between AI agents with the same context, and push the code to GitHub. Looks like a dark green control room with phone frames side by side and an activity feed.">
+<title>Device lab by VYB: watch your AI build your website live (free)</title>
+<meta name="description" content="Free Mac app: your own AI (Claude Code, Codex, Cursor, Antigravity) builds your website while you watch it live at desktop, tablet and phone widths. Click anything to change it, undo any step, push to GitHub. iPhone and Android optional.">
+<link rel="canonical" href="https://findvyb.com/devicelab">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VYB">
+<meta property="og:url" content="https://findvyb.com/devicelab">
+<meta property="og:title" content="Device lab: watch your AI build your website live">
+<meta property="og:description" content="Free. Use your own AI. See every change at desktop, tablet and phone widths, click anything to change it, undo any step.">
+<meta property="og:image" content="https://findvyb.com/devicelab/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://findvyb.com/devicelab/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Device lab","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://findvyb.com/devicelab","description":"Watch your own AI build your website live at desktop, tablet and phone widths. Click anything to change it.","publisher":{"@type":"Organization","name":"VYB","url":"https://findvyb.com"}}</script>
+<meta name="claude:search" content="Device lab by VYB: a free Mac app where your own AI builds a website and you watch it live at desktop, tablet and phone widths, click any element to ask for a change, undo any step and push to GitHub. iPhone and Android simulators are optional.">
 <style>
 :root{color-scheme:light dark;--g:#070810;--g2:#1a2a55;--lime:#8dc9fa;--coral:#ff6f59;--bg:light-dark(#ffffff,#0a0c14);--ink:light-dark(#0a0c14,#eef2fa);--mute:light-dark(#545b6b,#a3abbd);--line:light-dark(#e2e6ef,#1d2233);--card:light-dark(#f4f6fb,#12162a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -96,6 +108,17 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI
 .steer{display:flex;gap:8px;padding:12px 18px 18px;border-top:1px solid var(--line)}
 .steer input{flex:1;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
 .connect{padding-top:36px;padding-bottom:44px;background:var(--bg)}
+.about{padding-top:8px;padding-bottom:40px;background:var(--bg)}
+.about h2{font-size:clamp(24px,2.6vw,30px);margin:0 0 16px}
+.about .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.about .cols>div{background:var(--card);border-radius:16px;padding:18px}
+.about h3{font-size:17px;margin:0 0 6px}
+.about p{margin:0;color:var(--mute)}
+.byvyb{color:var(--lime);font-size:14px;font-weight:600;text-decoration:none;align-self:center}.byvyb:hover{text-decoration:underline}
+.vyb{padding-top:28px;padding-bottom:36px;background:var(--g);color:#fff}
+.vyb p{margin:0 0 6px;max-width:70ch}
+.vyb a{color:var(--lime);font-weight:600}
+.vyb .by{color:#c9d2e6;font-size:14px}
 .connect h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
 .connect>p{color:var(--mute);margin:0 0 22px;max-width:70ch}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;max-width:1240px}
@@ -190,7 +213,7 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI
 </head>
 <body>
 <header class="top band">
-  <div class="brand"><h1>Device lab</h1><span class="proj" id="proj">pulse-gym · sample app</span></div>
+  <div class="brand"><h1>Device lab</h1><a class="byvyb" data-public href="https://findvyb.com">by VYB</a><span class="proj" id="proj">pulse-gym · sample app</span></div>
   <div class="ctl">
     <span class="pill" id="state"><i></i><span id="stateText">Connecting…</span></span>
     <button class="pill" id="agentBtn" type="button" aria-haspopup="dialog">AI: <b id="agentName">Claude Code</b></button>
@@ -227,10 +250,24 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI
 </div>
 <section class="band connect" id="connect">
   <h2>Run it live on your Mac</h2>
-  <p>The helper runs the iPhone simulators and Android emulators on your own Mac and streams them here. Your AI connects to it through MCP, so you can switch between Claude Code, Codex and Antigravity and they all see the same screens and notes.</p>
+  <p>Device lab runs your website on your own Mac and shows it here at every width while your AI builds it. Your AI connects through MCP, so you can switch between Claude Code, Codex, Cursor and Antigravity and they all see the same screens and notes. iPhone and Android simulators are optional.</p>
   <div class="steps" id="steps"></div>
   <p class="demo" id="demoNote">This page is a demo. The devices and the AI are simulated, so nothing is built or pushed. Start the helper and open it at 127.0.0.1:4545 for the real thing.</p>
 </section>
+
+<section class="band about" id="about" data-public>
+  <h2>What Device lab does</h2>
+  <div class="cols">
+    <div><h3>Watch it being built</h3><p>Your AI writes the code; Device lab runs the site and shows it at desktop, tablet and phone widths side by side, updating on every save. You see each step as it happens, not just the end result.</p></div>
+    <div><h3>Click anything to change it</h3><p>Switch to Edit, click a button, a heading or a card, and say what should change. Your AI gets the exact element, its component and its file, and makes the change.</p></div>
+    <div><h3>Undo any step</h3><p>Every save is a step. See exactly which lines changed, and go back to any earlier step in two taps. Your own git history is never touched.</p></div>
+    <div><h3>Use your own AI, free</h3><p>Works with Claude Code, Codex, Cursor, Antigravity or any AI that speaks MCP. No credits, no subscription: your AI plan is all you pay for. Push to GitHub when you are happy.</p></div>
+  </div>
+</section>
+<footer class="band vyb" data-public>
+  <p><b>Want all your AI agents and your Mac working from inside your phone's keyboard?</b> Get VYB at <a href="https://findvyb.com">findvyb.com</a>.</p>
+  <p class="by">Device lab is made by <a href="https://findvyb.com">VYB</a>. Free to use.</p>
+</footer>
 
 <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popTitle">
   <h3 id="popTitle">Book button</h3>
@@ -1024,6 +1061,7 @@ async function goLive() {
   st.live = true;
   $('#demoNote').hidden = true;
   $('#connect h2').textContent = 'Connect your AI';
+  document.querySelectorAll('[data-public]').forEach(e => { e.hidden = true; });
   feed.innerHTML = '';
   await refresh();
   const es = new EventSource('/api/events');
