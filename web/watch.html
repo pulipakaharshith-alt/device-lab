@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070810">
+<title>Device lab on your phone</title>
+<style>
+:root{--g:#070810;--lime:#8dc9fa;--coral:#ff6f59;--bg:#ffffff;--ink:#0a0c14;--mute:#545b6b;--line:#e2e6ef;--card:#f4f6fb;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0c14;--ink:#eef2fa;--mute:#a3abbd;--line:#1d2233;--card:#12162a;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--g);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow-x:clip}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #62a7f8;outline-offset:2px}
+header{color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px;display:flex;align-items:center;gap:10px}
+header h1{font:700 22px/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;margin:0;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#8a90a0;flex:none}
+.dot.on{background:#8be28b}.dot.paused{background:var(--coral)}
+#sub{color:var(--lime);font-size:13px;padding:0 16px 8px}
+#role{color:#ffd9a8;font-size:13px;padding:0 16px 8px}
+#role:empty{display:none}
+body.viewer #pause,body.viewer #f,body.viewer #mUse,body.viewer #mEdit{display:none}
+.bar{display:flex;gap:8px;padding:0 12px 10px;flex-wrap:wrap}
+.seg{display:flex;gap:3px;background:rgba(0,0,0,.25);padding:3px;border-radius:12px}
+.seg button{min-height:40px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#c7d2e6;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:#fff;color:var(--g)}
+.seg button.edit[aria-pressed=true]{background:linear-gradient(180deg,#62a7f8 0%,#3574e9 60%,#265bde 100%);color:#fff}
+#pause{margin-left:auto;min-height:46px;padding:0 14px;border-radius:12px;border:0;background:linear-gradient(180deg,#62a7f8 0%,#3574e9 60%,#265bde 100%);color:#fff;font-weight:600}
+#pause.on{background:var(--coral);color:#1a0c09}
+.stage{position:relative;flex:none;background:#04050a;display:flex;justify-content:center}
+video{display:block;width:100%;max-height:62vh;object-fit:contain;background:#04050a;touch-action:manipulation}
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:24px}
+.msg b{font:700 22px -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif}
+.msg span{color:var(--lime);font-size:15px;max-width:34ch}
+.tap{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(255,111,89,.5);border:2px solid #fff;pointer-events:none;animation:t .8s ease-out forwards}
+@keyframes t{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tap{animation:none;opacity:.6}}
+main{flex:1;background:var(--bg);display:flex;flex-direction:column;min-height:240px}
+main h2{font:700 17px -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;margin:14px 16px 6px}
+ol{list-style:none;margin:0;padding:0 16px 12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1}
+li{padding:8px 11px;border-radius:11px;background:var(--card);font-size:14.5px;border-left:4px solid transparent}
+li small{display:block;color:var(--mute);font-size:13px}
+li.user{background:light-dark(#e6f1fe,#14203a);border-left-color:#3574e9}
+li.issue{border-left-color:var(--coral)}li.ok{border-left-color:#0aa06e}
+li.system{background:transparent;border:1px dashed var(--line)}
+form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg);position:sticky;bottom:0}
+form input{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+form button,.sheet .go{min-height:46px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(180deg,#62a7f8 0%,#3574e9 60%,#265bde 100%);color:#fff;font-weight:600}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0;font:700 19px -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif}
+.sheet p{margin:2px 0 10px;color:var(--mute);font-size:14px}
+.sheet textarea{width:100%;min-height:70px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chips button{min-height:36px;padding:0 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.row .no{min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="viewer">
+<header><span class="dot" id="dot"></span><h1>Device lab</h1><button id="pause" type="button">Pause AI</button></header>
+<div id="sub">Connecting to your Mac…</div>
+<div id="role"></div>
+<div class="bar">
+  <div class="seg" id="tabs">
+    <button type="button" data-p="ios" aria-pressed="true">iPhone</button>
+    <button type="button" data-p="android" aria-pressed="false">Android</button>
+  </div>
+  <div class="seg">
+    <button type="button" id="mUse" aria-pressed="true">Use</button>
+    <button type="button" id="mEdit" class="edit" aria-pressed="false">Edit</button>
+  </div>
+</div>
+<div class="stage" id="stage">
+  <video id="v" playsinline autoplay muted></video>
+  <div class="msg" id="msg"><b>Connecting…</b><span>Keep the Device lab app open on your Mac.</span></div>
+</div>
+<main>
+  <h2>What your AI is doing</h2>
+  <ol id="feed" aria-live="polite"></ol>
+  <form id="f"><input id="say" autocomplete="off" placeholder="Tell your AI what to do…" aria-label="Message to your AI"><button type="submit">Send</button></form>
+</main>
+<div class="sheet" id="sheet" hidden role="dialog" aria-labelledby="sh">
+  <h3 id="sh">Button</h3><p id="sp"></p>
+  <textarea id="st" placeholder="What should change?"></textarea>
+  <div class="chips" id="chips"></div>
+  <div class="row"><button type="button" class="no" id="no">Cancel</button><button type="button" class="go" id="go">Ask AI to change it</button></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+// Fill these in before deploying (same Supabase project as the Mac app; the anon key is meant to be public).
+const CONFIG = { supabaseUrl: 'https://vkqjltadljwgotxrirxr.supabase.co', supabaseAnonKey: 'sb_publishable_pFthC-V_UnpnEKsm4zJG6A_7PPoTr8b', turn: null };
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// #<room secret> to watch, #<room secret>.<drive key> to also drive. The drive key never leaves this phone.
+const [secret, driveKey = ''] = location.hash.slice(1).split('&')[0].split('.');
+const local = new URLSearchParams(location.search).has('local');
+const me = Math.random().toString(36).slice(2);
+const v = $('#v'), feed = $('#feed');
+let pc = null, dc = null, sig = null, mode = 'use', paused = false, connected = false, ref = 0, pending = null, drive = false;
+
+function show(title, sub) { $('#msg').hidden = !title; if (title) $('#msg').innerHTML = '<b>' + esc(title) + '</b><span>' + esc(sub || '') + '</span>'; }
+function log(ev) {
+  const li = document.createElement('li');
+  li.className = ev.kind;
+  li.innerHTML = '<small>' + esc(ev.who) + ' · ' + esc(new Date(ev.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '</small>' + esc(ev.text);
+  feed.appendChild(li);
+  while (feed.children.length > 80) feed.firstChild.remove();
+  feed.scrollTop = feed.scrollHeight;
+}
+function send(m) { if (dc && dc.readyState === 'open') { dc.send(JSON.stringify(m)); return true; } return false; }
+
+async function hmac(key, msg) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)))].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function setRole(d) {
+  drive = d;
+  document.body.classList.toggle('viewer', !d);
+  $('#role').textContent = d ? '' : 'Watching only. Ask the person who shared this for a Drive link to tap or steer.';
+}
+async function sha(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function connectSignal(onMsg) {
+  const room = 'lab-' + (await sha(secret)).slice(0, 32);
+  if (local) { const bc = new BroadcastChannel(room); bc.onmessage = e => onMsg(e.data); return { send: m => bc.postMessage(m) }; }
+  const sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+  const ch = sb.channel(room, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'sig' }, ({ payload }) => onMsg(payload));
+  await new Promise((ok, bad) => ch.subscribe(s => { if (s === 'SUBSCRIBED') ok(); else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') bad(new Error(s)); }));
+  return { send: m => ch.send({ type: 'broadcast', event: 'sig', payload: m }) };
+}
+
+async function onSignal(m) {
+  if (!m || m.from !== 'mac' || m.to !== me) return;
+  if (m.type === 'offer') {
+    if (pc) pc.close();
+    const ice = [{ urls: 'stun:stun.l.google.com:19302' }];
+    if (CONFIG.turn) ice.push(CONFIG.turn);
+    pc = new RTCPeerConnection({ iceServers: ice });
+    pc.ontrack = e => { v.srcObject = e.streams[0]; v.play().catch(() => {}); };
+    pc.ondatachannel = e => {
+      dc = e.channel;
+      dc.onopen = () => { connected = true; show(''); $('#dot').className = 'dot on'; feed.innerHTML = ''; };
+      dc.onmessage = e2 => { try { onCtl(JSON.parse(e2.data)); } catch (_) {} };
+      dc.onclose = () => { connected = false; $('#dot').className = 'dot'; show('Disconnected', 'Reconnecting to your Mac…'); };
+    };
+    pc.onicecandidate = e => { if (e.candidate) sig.send({ from: 'phone', id: me, type: 'ice', c: e.candidate.toJSON() }); };
+    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') show('Could not connect', 'Your Mac and phone could not reach each other. Try the same Wi-Fi.'); };
+    await pc.setRemoteDescription(m.sdp);
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    sig.send({ from: 'phone', id: me, type: 'answer', sdp: pc.localDescription.toJSON() });
+  } else if (m.type === 'ice' && pc && m.c) await pc.addIceCandidate(m.c).catch(() => {});
+}
+
+async function onCtl(m) {
+  if (m.t === 'challenge') { if (driveKey) send({ t: 'auth', mac: await hmac(driveKey, m.nonce) }); else setRole(false); return; }
+  if (m.t === 'role') { setRole(!!m.drive); return; }
+  if (m.t === 'event') log(m.ev);
+  if (m.t === 'status') {
+    paused = m.paused;
+    $('#pause').textContent = paused ? 'Resume AI' : 'Pause AI';
+    $('#pause').className = paused ? 'on' : '';
+    $('#dot').className = 'dot ' + (paused ? 'paused' : 'on');
+    $('#sub').textContent = (m.project || 'Your app') + ' · AI: ' + (m.agent || 'not connected yet');
+  }
+  if (m.t === 'element' && m.ref === ref && pending) openSheet(m);
+}
+
+/* taps on the video: map to the picture inside the letterboxed video */
+function point(e) {
+  const r = v.getBoundingClientRect();
+  const vw = v.videoWidth || 1, vh = v.videoHeight || 1;
+  const s = Math.min(r.width / vw, r.height / vh);
+  const w = vw * s, h = vh * s, ox = (r.width - w) / 2, oy = (r.height - h) / 2;
+  const x = (e.clientX - r.left - ox) / w, y = (e.clientY - r.top - oy) / h;
+  return x < 0 || y < 0 || x > 1 || y > 1 ? null : { x, y, px: e.clientX - r.left, py: e.clientY - r.top };
+}
+v.addEventListener('click', e => {
+  if (!drive) return;
+  if (!connected) return;
+  const p = point(e); if (!p) return;
+  const d = document.createElement('span'); d.className = 'tap'; d.style.left = p.px + 'px'; d.style.top = p.py + 'px';
+  $('#stage').appendChild(d); setTimeout(() => d.remove(), 850);
+  if (mode === 'use') send({ t: 'tap', x: p.x, y: p.y });
+  else { pending = { x: p.x, y: p.y }; ref++; send({ t: 'inspect', x: p.x, y: p.y, ref }); }
+});
+
+/* edit sheet */
+const CHIPS = ['Make it bigger', 'Change the colour', 'Change the text', 'Add an animation', 'Remove it'];
+$('#chips').innerHTML = CHIPS.map(c => '<button type="button">' + esc(c) + '</button>').join('');
+$('#chips').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') { $('#st').value = e.target.textContent; $('#st').focus(); } });
+function openSheet(m) {
+  const el = m.element;
+  $('#sh').textContent = el ? (el.label || el.type || 'Element') : 'This spot';
+  $('#sp').textContent = (el ? [el.type, el.id && 'id ' + el.id].filter(Boolean).join(' · ') + ' · ' : '') + 'on ' + m.device;
+  pending.element = el || null;
+  $('#st').value = '';
+  $('#sheet').hidden = false;
+}
+$('#no').addEventListener('click', () => { $('#sheet').hidden = true; pending = null; });
+$('#go').addEventListener('click', () => {
+  const text = $('#st').value.trim(); if (!text || !pending) return;
+  send({ t: 'edit', x: pending.x, y: pending.y, element: pending.element, text });
+  $('#sheet').hidden = true; pending = null;
+});
+
+/* controls */
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  send({ t: 'tab', p: b.dataset.p });
+});
+function setMode(m) { mode = m; $('#mUse').setAttribute('aria-pressed', String(m === 'use')); $('#mEdit').setAttribute('aria-pressed', String(m === 'edit')); }
+$('#mUse').addEventListener('click', () => setMode('use'));
+$('#mEdit').addEventListener('click', () => setMode('edit'));
+$('#pause').addEventListener('click', () => { send({ t: 'pause', paused: !paused }); });
+$('#f').addEventListener('submit', e => { e.preventDefault(); const t = $('#say').value.trim(); if (t && send({ t: 'steer', text: t })) $('#say').value = ''; });
+
+(async () => {
+  if (!secret) { show('Open this from your Mac', 'In the Device lab app, choose "Watch on your phone" and scan the QR code.'); return; }
+  if (!local && !CONFIG.supabaseUrl) { show('Not set up yet', 'This page needs its Supabase settings filled in before it can reach your Mac.'); return; }
+  try { sig = await connectSignal(onSignal); }
+  catch (e) { show('Could not connect', 'The pairing server did not answer. Check your connection and reload.'); return; }
+  const hello = () => { if (!connected) sig.send({ from: 'phone', id: me, type: 'hello' }); };
+  hello(); setInterval(hello, 3000);
+})();
+}
+</script>
+</body>
+</html>

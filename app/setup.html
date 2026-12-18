@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Device lab</title>
+<style>
+:root{--g:#070810;--lime:#8dc9fa;--coral:#ff6f59;--bg:#fff;--ink:#0a0c14;--mute:#545b6b;--line:#e2e6ef;--card:#f4f6fb;--ok:#0aa06e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0c14;--ink:#eef2fa;--mute:#a3abbd;--line:#1d2233;--card:#12162a;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #62a7f8;outline-offset:2px}
+header{background:var(--g);color:#fff;padding:22px 28px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;-webkit-app-region:drag}
+header h1{margin:0;font:700 30px/1.05 -apple-system,system-ui,sans-serif;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--lime)}
+header button{-webkit-app-region:no-drag}
+.big{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:linear-gradient(180deg,#62a7f8 0%,#3574e9 60%,#265bde 100%);color:#fff;font-weight:700;font-size:16px}
+.big:disabled{opacity:.5;cursor:default}
+main{padding:8px 28px 36px;display:grid;gap:26px;max-width:980px}
+h2{font:700 19px/1.2 -apple-system,system-ui,sans-serif;margin:22px 0 10px}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card)}
+.ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff;background:#a3abbd}
+.ic.ok{background:var(--ok)}.ic.todo{background:var(--coral)}.ic.opt{background:#a3abbd}
+.item b{font-size:15.5px}
+.item small{grid-column:2/4;color:var(--mute);font-size:13.5px}
+.item .prog{grid-column:2/4;font:12.5px ui-monospace,Menlo,monospace;color:var(--mute);white-space:pre-wrap;word-break:break-word;max-height:9em;overflow:auto;user-select:text}
+.act{min-height:38px;padding:0 14px;border-radius:10px;border:0;background:linear-gradient(180deg,#62a7f8 0%,#3574e9 60%,#265bde 100%);color:#fff;font-weight:600}
+.act.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.act:disabled{opacity:.45;cursor:default}
+.proj{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px;border-radius:14px;background:var(--card)}
+.proj code{font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;flex:1 1 260px}
+[hidden]{display:none!important}
+.phones{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px;padding:14px;border-radius:14px;background:var(--card)}
+.phones>div:first-child{flex:1 1 260px;display:flex;flex-direction:column;gap:2px}
+.phones small{color:var(--mute)}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(0,0,0,.25)}
+.seg button{min-width:44px;padding:7px 12px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:#0e1426}
+.starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+.start{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;background:var(--card)}
+.start small{color:var(--mute)}
+.start .row{display:flex;gap:8px;margin-top:4px}
+.start input{flex:1;min-width:0;min-height:44px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit}
+.start input:focus{outline:2px solid var(--accent, #9be7b8);outline-offset:1px}
+.recent{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.recent:empty{display:none}
+.recent button{padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:none;color:inherit;font:inherit;cursor:pointer}
+.link{grid-column:1/-1;justify-self:start;background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font:inherit;cursor:pointer}
+#projProg{grid-column:1/-1}
+.act.ghost{background:none;border:1px solid rgba(255,255,255,.25)}
+.phone{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;padding:16px;border-radius:14px;background:var(--card)}
+.phone img{width:180px;height:180px;border-radius:10px;background:#fff;padding:6px}
+.phone div{flex:1 1 260px}
+.phone p{margin:0 0 10px;color:var(--mute)}
+.link{font:12.5px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:var(--mute)}
+.warn{color:var(--coral);font-weight:600}
+.lead{margin:-4px 0 12px;color:var(--mute)}
+.more{margin-top:14px;border-radius:14px;background:var(--card);padding:0 14px}
+.more summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.more summary small{font-weight:400;color:var(--mute)}
+.more[open]{padding-bottom:14px}
+.more h3{font-size:14px;margin:12px 0 8px;color:var(--mute)}
+.more .item{background:var(--bg)}
+.more .phones{background:var(--bg)}
+.gh{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;padding:14px;border-radius:14px;background:var(--card)}
+.gh:empty{display:none}
+.gh .what{flex:1 1 240px;color:var(--mute);font-size:13.5px}
+.gh .code{font:700 28px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.08em;user-select:all}
+.repos{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:260px;overflow:auto}
+.repos button{display:flex;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.repos button:hover{border-color:#3574e9}
+.repos small{color:var(--mute);flex:none}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Device lab</h1><p id="headline">Checking your Mac…</p></div>
+  <button class="big" id="wallBtn" type="button" disabled>Open the device wall</button>
+</header>
+<main>
+  <section>
+    <h2>1. Your Mac</h2>
+    <p class="lead">That is all a website needs. Phone apps are optional, below.</p>
+    <div class="list" id="checks"></div>
+    <details class="more" id="phoneSetup">
+      <summary>Also build iPhone or Android apps <small>(optional, large downloads)</small></summary>
+      <h3>iPhone</h3><div class="list" id="checksIos"></div>
+      <h3>Android</h3><div class="list" id="checksAndroid"></div>
+      <div class="list" id="checksPhones" style="margin-top:12px"></div>
+    <div class="phones">
+      <div><b>Phones per platform</b><small id="phonesHint">Fewer phones start faster and use less memory.</small></div>
+      <div class="seg" id="phonesSeg"><button type="button" data-phones="1">1</button><button type="button" data-phones="2">2</button><button type="button" data-phones="4">4</button></div>
+      <button class="act ghost" id="stopPhones" type="button">Stop all phones</button>
+    </div>
+    </details>
+  </section>
+  <section>
+    <h2>2. Your app</h2>
+    <div class="proj" id="current" hidden><code id="proj"></code><button class="act ghost" id="switchBtn" type="button">Switch app</button></div>
+    <small id="kind" style="display:block;color:var(--mute);margin-top:6px"></small>
+    <div class="gh" id="ghAcct"></div>
+    <div class="starts" id="starts">
+      <form class="start" id="newForm"><b>Start something new</b><small>Makes a folder in <span id="workDir">~/Device Lab</span>.</small>
+        <div class="row"><input id="newName" placeholder="my-site" autocomplete="off" spellcheck="false"><button class="act" type="submit">Create</button></div>
+        <textarea id="newAbout" rows="3" placeholder="What is it, who is it for, and what problem does it solve? (optional, but every AI reads this first)" style="width:100%;margin-top:8px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;resize:vertical"></textarea></form>
+      <form class="start" id="ghForm"><b>Open from GitHub</b><small id="ghHint">Paste your repo link. Private repos use your GitHub login.</small>
+        <div class="row"><input id="ghUrl" placeholder="github.com/you/your-app" autocomplete="off" spellcheck="false"><button class="act" type="submit">Clone</button></div>
+        <div class="repos" id="repos" hidden></div></form>
+      <div class="recent" id="recent"></div>
+      <button class="link" id="pickBtn" type="button">Or choose a folder on this Mac</button>
+      <div class="prog" id="projProg" hidden></div>
+    </div>
+  </section>
+  <section>
+    <h2>3. Your AI</h2>
+    <div class="list" id="agents"></div>
+  </section>
+  <section>
+    <h2>4. Watch on your phone</h2>
+    <div class="phone" id="phone"></div>
+  </section>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const busy = new Set(), prog = {};
+let S = null, switching = false, openedPhones = false;
+
+const KIND = { expo: 'Expo / React Native app: edits will hot-reload on every device.', flutter: 'Flutter app.', native: 'Native app (Xcode and/or Gradle).', unknown: 'No app found here yet. Ask your AI to create one in this folder.' };
+
+function render() {
+  const done = S.checks.filter(c => !c.optional).every(c => c.ok);
+  const ready = done && S.project && S.helper.up;
+  const other = S.helper.other;
+  $('#headline').textContent = other ? 'Another Device lab is already running' + (other.mock ? ' (mock devices)' : '') + ' on this Mac. Stop it (Ctrl+C in its Terminal window), then quit and reopen this app.' : !done ? 'A few things to set up first.' : !S.project ? 'Start a new website or app, or open one from GitHub.' : !S.helper.up ? 'Starting…' : 'Ready. Ask your AI to build, and watch it here.';
+  $('#wallBtn').disabled = !ready;
+
+  const okIds = new Set(S.checks.filter(c => c.ok).map(c => c.id));
+  const drawn = c => {
+    const blocked = c.needs && !okIds.has(c.needs);
+    const ic = c.ok ? '<span class="ic ok">✓</span>' : c.optional ? '<span class="ic opt">–</span>' : '<span class="ic todo">!</span>';
+    const btn = c.ok || !c.action ? '' : '<button class="act' + (c.optional ? ' ghost' : '') + '" data-fix="' + c.id + '" type="button"' + (busy.has(c.id) || blocked ? ' disabled' : '') + '>' + esc(busy.has(c.id) ? 'Working…' : c.action || 'Fix') + '</button>';
+    return '<div class="item">' + ic + '<b>' + esc(c.title) + (c.optional && c.group === 'ios' && c.id === 'taps' ? ' <span style="font-weight:400;color:var(--mute)">(optional)</span>' : '') + '</b>' + btn +
+      '<small>' + esc(blocked ? 'Do the step above first.' : c.detail) + '</small>' + (prog[c.id] ? '<div class="prog">' + esc(prog[c.id]) + '</div>' : '') + '</div>';
+  };
+  const grp = g => S.checks.filter(c => (c.group || 'web') === g).map(drawn).join('');
+  $('#checks').innerHTML = grp('web');
+  $('#checksIos').innerHTML = grp('ios'); $('#checksAndroid').innerHTML = grp('android'); $('#checksPhones').innerHTML = grp('phones');
+  // Open the phone section by itself once someone has started on it, or the project is a phone app.
+  const phoneStarted = S.checks.some(c => ['ios', 'android'].includes(c.group) && c.ok) || ['expo', 'flutter', 'native'].includes(S.helper.kind);
+  if (phoneStarted && !openedPhones) { openedPhones = true; $('#phoneSetup').open = true; }
+
+  const P = S.phones || { n: 4, memGb: 0, running: 0 };
+  document.querySelectorAll('[data-phones]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.phones) === P.n)));
+  $('#phonesHint').textContent = (P.n === 1 ? 'One regular-size phone each for iPhone and Android.' : P.n === 2 ? 'The smallest and the largest phone of each platform.' : 'All four sizes of each platform.') +
+    (P.air ? ' This is a MacBook Air (no fan), so 1 is best and iPhone and Android run one at a time.' : P.memGb ? ` This Mac has ${P.memGb} GB of memory` + (P.memGb <= 8 ? ', so 1 is best.' : P.memGb <= 16 ? ', so 2 is best.' : '.') : '') +
+    ' Phones keep running when you close the lab, so the next start is instant.';
+  $('#stopPhones').hidden = !P.running;
+  $('#stopPhones').textContent = 'Stop all phones (' + P.running + ' running)';
+  $('#proj').textContent = S.project || '';
+  $('#current').hidden = !S.project;
+  $('#starts').hidden = !!S.project && !switching;
+  $('#workDir').textContent = (S.workDir || '~/Device Lab').replace(/^\/Users\/[^/]+/, '~');
+  $('#recent').innerHTML = (S.recent || []).length ? '<small style="color:var(--mute)">Recent:</small>' + S.recent.map(r => '<button type="button" data-use="' + esc(r.dir) + '" title="' + esc(r.dir) + '">' + esc(r.name) + '</button>').join('') : '';
+  $('#projProg').hidden = !prog.project; $('#projProg').textContent = prog.project || '';
+  $('#kind').textContent = S.project ? (S.helper.kind ? KIND[S.helper.kind] || '' : (S.helper.up ? '' : 'Starting the lab for this folder…')) : '';
+
+  const shown = S.agents.filter(a => a.present || a.connected);
+  $('#agents').innerHTML = (shown.length ? shown : S.agents).map(a =>
+    '<div class="item"><span class="ic ' + (a.connected ? 'ok' : 'opt') + '">' + (a.connected ? '✓' : '–') + '</span><b>' + esc(a.name) + '</b>' +
+    (a.connected ? '' : '<button class="act" data-connect="' + a.id + '" type="button"' + (a.present ? '' : ' disabled') + '>Connect</button>') +
+    '<small>' + esc(a.connected ? 'Connected. Any of your connected AIs can pick up where another stopped.' : a.present ? 'Found on this Mac.' : 'Not installed on this Mac.') + '</small>' +
+    (prog['ai-' + a.id] ? '<div class="prog">' + esc(prog['ai-' + a.id]) + '</div>' : '') + '</div>').join('') +
+    (shown.length ? '' : '<small style="color:var(--mute)">Install Claude Code, Codex, Cursor or Antigravity, then come back.</small>');
+
+  const G = S.github || {};
+  $('#ghAcct').innerHTML = G.login
+    ? '<span class="ic ok">✓</span><b>GitHub: @' + esc(G.login) + '</b><span class="what">Device lab opens your repos and pushes as you. New apps go to a private repo in your account.</span><button class="act ghost" id="ghOut" type="button">Sign out</button>'
+    : G.pending?.userCode
+      ? '<div><div class="code" aria-label="Your code">' + esc(G.pending.userCode) + '</div><small style="color:var(--mute)">Copied. Paste it on the GitHub page that opened, then press Authorize.</small></div><span class="what">Waiting for GitHub…</span><button class="act" id="ghOpen" type="button">Open GitHub again</button><button class="act ghost" id="ghStop" type="button">Cancel</button>'
+      : G.configured
+        ? '<b>GitHub</b><span class="what">' + esc(G.pending?.error ? 'Sign-in did not finish: ' + G.pending.error : 'Sign in to open your private repos and push without setting anything else up.') + '</span><button class="act" id="ghIn" type="button">Sign in with GitHub</button>'
+        : '';
+  $('#ghHint').textContent = G.login ? 'Pick one of your repos, or paste any repo link.' : 'Paste your repo link. Private repos use your GitHub login.';
+  if (G.login && !repoList && !repoLoading) loadRepos();
+  if (!G.login) { repoList = null; $('#repos').hidden = true; }
+  drawRepos();
+
+  const p = S.phone;
+  $('#phone').innerHTML = !p.configured
+    ? '<div><p class="warn">Phone watching is not set up in this build.</p></div>'
+    : p.on
+      ? '<img alt="QR code to open Device lab on your phone, with control" src="' + esc(p.qr) + '"><div><p>Scan with your own phone to watch and drive: tap, pause the AI and tell it what to change. Screens stream straight from this Mac to your phone. Keep this one to yourself.</p><div class="link">' + esc(p.link) + '</div>' +
+        '<p style="margin-top:12px"><b>To show someone else:</b> this link only lets them watch.</p><div class="link">' + esc(p.watchLink) + '</div>' +
+        '<p style="margin-top:10px">Both links stop working ' + esc(p.expires ? 'at ' + new Date(p.expires).toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'}) : 'after a day') + '.</p>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="act ghost" id="phoneNew" type="button">New links (old ones stop)</button><button class="act ghost" id="phoneOff" type="button">Stop sharing</button></div></div>'
+      : '<div><p>See every screen on your phone, tap through the app, pause the AI or tell it what to change, from anywhere.</p><button class="act" id="phoneOn" type="button"' + (S.helper.up ? '' : ' disabled') + '>Show QR code</button></div>';
+}
+
+let repoList = null, repoLoading = false;
+async function loadRepos() { repoLoading = true; try { repoList = await window.lab.ghRepos(); } catch { repoList = []; } repoLoading = false; drawRepos(); }
+function drawRepos() {
+  const q = $('#ghUrl').value.trim().toLowerCase(), box = $('#repos');
+  if (!repoList?.length) { box.hidden = true; return; }
+  const list = repoList.filter(r => !q || r.full.toLowerCase().includes(q)).slice(0, 8);
+  box.hidden = !list.length;
+  const html = list.map(r => '<button type="button" data-repo="' + esc(r.full) + '" title="' + esc(r.description) + '"><span>' + esc(r.full) + '</span><small>' + (r.private ? 'Private' : 'Public') + '</small></button>').join('');
+  if (box.innerHTML !== html) box.innerHTML = html;
+}
+async function refresh() { try { S = await window.lab.state(); render(); } catch (e) { $('#headline').textContent = 'Something went wrong: ' + e.message; } }
+
+document.addEventListener('click', async e => {
+  const f = e.target.closest('[data-fix]'), c = e.target.closest('[data-connect]');
+  if (f) { const id = f.dataset.fix; delete prog[id]; busy.add(id); render(); try { await window.lab.fix(id); } finally { busy.delete(id); await refresh(); } }
+  if (c) { const id = c.dataset.connect; try { prog['ai-' + id] = await window.lab.connect(id); } catch (err) { prog['ai-' + id] = err.message; } await refresh(); }
+  if (e.target.id === 'phoneOn') { try { await window.lab.phone(true); } catch (err) { alert(err.message); } await refresh(); }
+  if (e.target.id === 'phoneOff') { await window.lab.phone(false); await refresh(); }
+  if (e.target.id === 'ghIn') { e.target.disabled = true; e.target.textContent = 'Opening GitHub…'; try { await window.lab.ghLogin(); } catch (err) { alert(err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')); } await refresh(); }
+  if (e.target.id === 'ghOpen') window.open(S.github.pending.uri);
+  if (e.target.id === 'ghStop') { await window.lab.ghCancel(); await refresh(); }
+  if (e.target.id === 'ghOut') { await window.lab.ghLogout(); await refresh(); }
+  const r = e.target.closest('[data-repo]'); if (r) chose(window.lab.clone(r.dataset.repo));
+  if (e.target.id === 'phoneNew') { await window.lab.phoneNewLinks(); await refresh(); }
+});
+async function chose(p) { try { delete prog.project; render(); if (await p) switching = false; } catch (err) { prog.project = err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); } await refresh(); setTimeout(refresh, 1500); }
+$('#pickBtn').addEventListener('click', () => chose(window.lab.pick()));
+document.addEventListener('click', async e => { const b = e.target.closest('[data-phones]'); if (b) { await window.lab.phones(Number(b.dataset.phones)); await refresh(); setTimeout(refresh, 1500); } });
+$('#stopPhones').addEventListener('click', async () => { $('#stopPhones').disabled = true; $('#stopPhones').textContent = 'Stopping…'; await window.lab.stopPhones(); $('#stopPhones').disabled = false; await refresh(); });
+$('#switchBtn').addEventListener('click', () => { switching = !switching; render(); });
+$('#newForm').addEventListener('submit', e => { e.preventDefault(); chose(window.lab.newApp($('#newName').value, $('#newAbout').value)); $('#newName').value = ''; $('#newAbout').value = ''; });
+$('#ghForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#ghUrl').value.trim(); if (!v) return $('#ghUrl').focus(); chose(window.lab.clone(v)); });
+document.addEventListener('click', e => { const u = e.target.closest('[data-use]'); if (u) chose(window.lab.use(u.dataset.use)); });
+$('#ghUrl').addEventListener('input', drawRepos);
+$('#wallBtn').addEventListener('click', () => window.lab.wall());
+window.lab.onProgress(d => { const l = ((prog[d.id] ? prog[d.id] + '\n' : '') + d.line).split('\n').filter(Boolean); prog[d.id] = l.slice(-6).join('\n'); render(); });
+window.lab.onHelper(() => refresh());
+refresh();
+setInterval(() => { if (!busy.size) refresh(); }, 5000);
+}
+</script>
+</body>
+</html>

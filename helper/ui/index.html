@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Device lab</title>
+<meta name="claude:search" content="A device wall that shows one app live on several simulated iPhones and Android phones while an AI coding agent builds and tests it. You can pause the agent, type instructions, click any button on any screen to ask for a change, switch between AI agents with the same context, and push the code to GitHub. Looks like a dark green control room with phone frames side by side and an activity feed.">
+<style>
+:root{color-scheme:light dark;--g:#070810;--g2:#1a2a55;--lime:#8dc9fa;--coral:#ff6f59;--bg:light-dark(#ffffff,#0a0c14);--ink:light-dark(#0a0c14,#eef2fa);--mute:light-dark(#545b6b,#a3abbd);--line:light-dark(#e2e6ef,#1d2233);--card:light-dark(#f4f6fb,#12162a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #62a7f8;outline-offset:2px}
+.btn:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;font-weight:700;letter-spacing:-.015em;line-height:1.1;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{background:var(--g);color:#fff;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:12px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.01em}
+.proj{color:var(--lime);font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-size:15px;border:0}
+.pill i{width:9px;height:9px;border-radius:50%;background:#8be28b;flex:none}
+.pill.paused i{background:var(--coral)}
+.pill.wait i{background:var(--lime)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(180deg,#2f6ae0 0%,#265bde 100%);color:#fff;font-weight:600;font-size:15px}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+.btn.warn{background:var(--coral);color:#1a0c09}
+.btn.dark{background:var(--g);color:#fff}
+.btn.tint{background:rgba(255,255,255,.12);color:#fff;font-weight:500}
+/* website preview */
+.wall.web{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:18px}
+.wtool{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:center}
+.wtool .seg button{min-height:44px}
+.wnote{color:var(--lime);font-size:14px;text-align:center;flex-basis:100%}
+.wnote.bad{color:#ffb4a8}
+.wframes{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end;justify-content:center}
+.bframe{background:#2c2c2e;border-radius:12px;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.18),0 18px 36px rgba(0,0,0,.35)}
+.bbar{height:30px;display:flex;align-items:center;gap:10px;padding:0 10px}
+.bbar .dots{flex:none;width:46px;height:10px;background:radial-gradient(circle at 5px 5px,#ff5f57 4.5px,transparent 5px),radial-gradient(circle at 23px 5px,#febc2e 4.5px,transparent 5px),radial-gradient(circle at 41px 5px,#28c840 4.5px,transparent 5px)}
+.addr{flex:1;height:20px;border-radius:6px;background:rgba(255,255,255,.1);color:#ebebf5;font-size:12px;line-height:20px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 8px}
+.bview{position:relative;overflow:hidden;background:#fff}
+.bview iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+.bar{background:var(--g);color:#fff;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-bottom:14px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+.tabs,.seg{display:flex;gap:4px;background:rgba(0,0,0,.22);padding:4px;border-radius:14px;flex-wrap:wrap}
+.tabs button,.seg button{min-height:40px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:#c7d2e6;font-size:15px;font-weight:500}
+.tabs button[aria-selected=true],.seg button[aria-pressed=true]{background:#fff;color:var(--g)}
+.seg button[aria-pressed=true].edit{background:linear-gradient(180deg,#2f6ae0 0%,#265bde 100%);color:#fff}
+.note{color:var(--lime);font-size:14px;flex:1 1 220px}
+.work{display:grid;grid-template-columns:minmax(0,1fr);background:var(--g)}
+@media(min-width:1000px){.work{grid-template-columns:minmax(0,1fr) 360px}}
+.wall{position:relative;padding:22px max(4vw,16px) 28px;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#1a2f63 0%,var(--g) 62%,#04050a 100%);min-height:420px}
+.dev{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0}
+.dev figcaption{color:#8dc9fa;font-size:13px;text-align:center;line-height:1.3}
+.dev figcaption b{display:block;color:#fff;font-size:14px;font-weight:600}
+.frame{background:#0b0b10;padding:var(--bz);border-radius:var(--r);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 18px 36px rgba(0,0,0,.35);position:relative}
+.frame.win{background:#1f1f24}
+.glass{position:relative;overflow:hidden;border-radius:var(--ri);background:#000;cursor:pointer}
+.edit-on .glass{cursor:crosshair}
+.screen{position:absolute;left:0;top:0;transform-origin:0 0}
+.shot{display:block;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.empty{color:#fff;text-align:center;max-width:460px;margin:auto;padding:40px 0}
+.empty h2{font-size:28px;margin-bottom:10px}
+.empty p{color:var(--lime);margin:0 0 18px}
+.ideas{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.ideas .btn{min-height:44px;white-space:normal}
+.side{background:var(--bg);display:flex;flex-direction:column;min-height:420px;max-height:calc(100vh - 150px);border-left:1px solid var(--line)}
+@media(max-width:999px){.side{max-height:none;border-left:0}}
+.side h2{font-size:20px;padding:18px 18px 8px}
+.who{padding:0 18px 10px;color:var(--mute);font-size:14px}
+.feed{list-style:none;margin:0;padding:0 18px 12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px}
+.feed li{padding:9px 12px;border-radius:12px;background:var(--card);font-size:14.5px;line-height:1.4;border-left:4px solid transparent}
+.feed li small{display:block;color:var(--mute);font-size:13px}
+.feed li.user{background:light-dark(#e6f1fe,#14203a);border-left-color:#3574e9}
+.feed li.issue{border-left-color:var(--coral)}
+.feed li.ok{border-left-color:#0aa06e}
+.feed li.system{background:transparent;border:1px dashed var(--line)}
+.feed li.step{border-left-color:#62a7f8}
+.sidehead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:18px 18px 8px}
+.sidehead h2{padding:0}
+.sideseg{background:var(--card)}
+.sideseg button{min-height:36px;color:var(--mute)}
+.sideseg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.stp b{display:block;font-weight:600;overflow-wrap:anywhere}
+.stp .fl{color:var(--mute);font-size:13px;margin:2px 0 8px;overflow-wrap:anywhere}
+.stp button{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:light-dark(#e3ebfb,#1a2440);color:light-dark(#1f4fc4,#9cc3fb);font-weight:600;font-size:14px}
+.stp button.sure{background:#265bde;color:#fff}
+.stp button.seediff{margin:0 8px 8px 0;background:none;box-shadow:inset 0 0 0 1.5px light-dark(#cdd4e2,#26304a)}
+.diff{margin:0 0 10px;padding:10px 12px;border-radius:10px;max-height:340px;overflow:auto;background:light-dark(#f4f6fb,#0b0f1c);color:light-dark(#545b6b,#a3abbd);font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre;user-select:text}
+.diff .a{color:light-dark(#0a7a4f,#7ee2a8)}.diff .d{color:light-dark(#b4231a,#ff9b8f)}.diff .h{color:light-dark(#1f4fc4,#9cc3fb)}.diff .f{color:light-dark(#0a0c14,#fff);font-weight:700}
+.stp .now{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:light-dark(#e3ebfb,#1a2440);color:light-dark(#1f4fc4,#9cc3fb)}
+.steer{display:flex;gap:8px;padding:12px 18px 18px;border-top:1px solid var(--line)}
+.steer input{flex:1;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.connect{padding-top:36px;padding-bottom:44px;background:var(--bg)}
+.connect h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+.connect>p{color:var(--mute);margin:0 0 22px;max-width:70ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;max-width:1240px}
+.step{background:var(--card);border-radius:16px;padding:18px}
+.step h3{font-size:18px;margin-bottom:6px}
+.step p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.code{position:relative;background:#0b0e1a;color:#dbe7fb;border-radius:12px;padding:12px 12px 12px 14px;margin:0 0 10px}
+.code pre{margin:0;overflow-x:auto;font:13.5px/1.5 ui-monospace,Menlo,monospace;padding-right:64px}
+.code button{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;border-radius:8px;border:0;background:#1a2240;color:#8dc9fa;font-size:13px}
+.demo{font-size:13px;color:var(--mute);margin:14px 0 0}
+.pop{position:fixed;z-index:20;width:min(360px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);padding:16px}
+.pop h3{font-size:18px}
+.pop .src{font:13px ui-monospace,Menlo,monospace;color:var(--mute);margin:4px 0 10px;overflow-wrap:anywhere}
+.pop textarea{width:100%;min-height:72px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font-size:16px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chips button{min-height:34px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.row .btn.ghost{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,20,16,.55);display:grid;place-items:center;padding:16px}
+.modal>div{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);color:var(--ink);border-radius:18px;padding:22px}
+.modal h2{font-size:24px;margin-bottom:6px}
+.modal p{color:var(--mute);margin:0 0 14px}
+.agents{display:grid;gap:10px;margin-bottom:16px}
+.ag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card)}
+.ag b{font-size:16px}
+.meter{grid-column:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter span{display:block;height:100%;background:#0aa06e}
+.meter span.hi{background:var(--coral)}
+.ag small{grid-column:1;color:var(--mute);font-size:13px}
+.ag button{grid-row:1/4;grid-column:2}
+.pf{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.pf input{width:20px;height:20px;flex:none}.pf small{color:var(--mute);font-family:-apple-system,system-ui,sans-serif}
+.files{list-style:none;padding-left:0!important;max-height:40vh;overflow:auto;margin:0 0 12px;padding-left:18px;font:13.5px/1.6 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.modal input[type=text]{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;margin-bottom:14px}
+.out{white-space:pre-wrap;font:12.5px/1.45 ui-monospace,Menlo,monospace;background:var(--card);border-radius:10px;padding:10px;max-height:200px;overflow:auto}
+[hidden]{display:none!important}
+/* the sample app inside the demo screens */
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--abg);color:var(--aink);font:15px/1.35 -apple-system,"SF Pro Text",Roboto,sans-serif;overflow:hidden;--abg:#fafaf7;--aink:#141414;--asub:#6b6b6b;--acard:#fff;--aline:#ececE6}
+.app.dark{--abg:#101312;--aink:#f2f2f2;--asub:#9aa3a0;--acard:#1b201e;--aline:#2a302e}
+.sb{height:var(--sbh);flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-weight:600;font-size:15px;position:relative}
+.island{position:absolute;left:50%;top:11px;width:122px;height:35px;margin-left:-61px;background:#000;border-radius:20px}
+.punch{position:absolute;left:50%;top:12px;width:24px;height:24px;margin-left:-12px;background:#000;border-radius:50%}
+.body{flex:1;overflow:hidden;padding:6px 18px 0}
+.ah{display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px}
+.ttl{font:700 30px/1.1 -apple-system,"SF Pro Display",Roboto,sans-serif;letter-spacing:-.01em}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ffb199,#ff6f59);flex:none}
+.greet{color:var(--asub);margin:0 0 14px}
+.hero{border-radius:20px;padding:16px;color:#fff;background:linear-gradient(135deg,var(--acc),#00463c);margin-bottom:14px}
+.hero small{opacity:.85;font-size:13px}
+.hero b{display:block;font-size:19px;margin:2px 0}
+.days{display:flex;gap:6px;margin-bottom:14px}
+.days span{flex:1;text-align:center;padding:8px 0;border-radius:12px;background:var(--acard);border:1px solid var(--aline);font-size:13px;color:var(--asub)}
+.days span.on{background:var(--aink);color:var(--abg);border-color:var(--aink)}
+.list{display:grid;gap:10px}
+.cards2 .list{grid-template-columns:1fr 1fr}
+.cl{display:flex;align-items:center;gap:12px;background:var(--acard);border:1px solid var(--aline);border-radius:18px;padding:12px}
+.tm{font-weight:700;font-size:14px;width:46px;flex:none}
+.ci{flex:1;min-width:0}
+.nm{font-weight:600;font-size:16px}
+.nm.cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:13px;color:var(--asub)}
+.bk{flex:none;border:0;border-radius:12px;padding:9px 14px;font:600 14px/1 inherit;font-family:inherit;background:var(--acc);color:#fff}
+.bk.small{padding:5px 8px;font-size:12px}
+.bk.done{background:var(--aline);color:var(--aink)}
+.tb{flex:none;display:flex;justify-content:space-around;padding:10px 0 var(--tbp);border-top:1px solid var(--aline);background:var(--acard);font-size:12px;color:var(--asub)}
+.tb span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tb span::before{content:"";width:22px;height:22px;border-radius:7px;background:currentColor;opacity:.35}
+.tb span.on{color:var(--acc)}
+.tb span.on::before{opacity:1}
+.homeb{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--aink);opacity:.85}
+.desk{display:flex;flex-direction:column}
+.tbar{height:38px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--acard);border-bottom:1px solid var(--aline);font-size:13px;color:var(--asub)}
+.tbar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.tbar .wc{margin-left:auto;display:flex;gap:18px;font-style:normal;color:var(--aink)}
+.dwrap{flex:1;display:flex;overflow:hidden}
+.dside{width:220px;flex:none;padding:18px 14px;background:var(--acard);border-right:1px solid var(--aline);display:flex;flex-direction:column;gap:6px;font-size:14px}
+.dside span{padding:8px 10px;border-radius:10px;color:var(--asub)}
+.dside span.on{background:var(--abg);color:var(--aink);font-weight:600}
+.dmain{flex:1;padding:22px 26px;overflow:hidden}
+.dmain .list{grid-template-columns:1fr 1fr 1fr}
+.sel{outline:3px solid #62a7f8!important;outline-offset:2px}
+.flag{outline:3px dashed #62a7f8!important;outline-offset:3px}
+.hov{outline:2px solid rgba(255,111,89,.6);outline-offset:2px}
+.tap{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,111,89,.45);border:2px solid #fff;pointer-events:none;animation:tap .9s ease-out forwards;z-index:5}
+@keyframes tap{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
+.bounce{animation:bounce 1.4s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.boot{position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:600 17px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;z-index:4}
+.boot div{width:56%;height:6px;border-radius:9px;background:#222;overflow:hidden}
+.boot div span{display:block;height:100%;width:0;background:var(--lime);transition:width 2.2s linear}
+@media(prefers-reduced-motion:reduce){.tap,.bounce{animation:none}.boot div span{transition:none}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="brand"><h1>Device lab</h1><span class="proj" id="proj">pulse-gym · sample app</span></div>
+  <div class="ctl">
+    <span class="pill" id="state"><i></i><span id="stateText">Connecting…</span></span>
+    <button class="pill" id="agentBtn" type="button" aria-haspopup="dialog">AI: <b id="agentName">Claude Code</b></button>
+    <button class="btn ghost" id="pauseBtn" type="button">Pause AI</button>
+    <button class="btn" id="pushBtn" type="button">Push to GitHub</button>
+  </div>
+</header>
+<div class="bar band">
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" id="tab-web" data-p="web" aria-selected="false">Website</button>
+    <button role="tab" id="tab-ios" data-p="ios" aria-selected="true">iPhone</button>
+    <button role="tab" id="tab-android" data-p="android" aria-selected="false">Android</button>
+    <button role="tab" id="tab-both" data-p="both" aria-selected="false">Both</button>
+  </div>
+  <div class="seg" aria-label="Click mode">
+    <button id="modeUse" type="button" aria-pressed="true">Use app</button>
+    <button id="modeEdit" class="edit" type="button" aria-pressed="false">Edit: click to change</button>
+  </div>
+  <span class="note" id="modeNote">Clicks go to the app, like a real finger.</span>
+</div>
+<div class="work">
+  <section class="wall" id="wall" aria-label="Device screens"></section>
+  <aside class="side">
+    <div class="sidehead"><h2>What your AI is doing</h2>
+      <div class="seg sideseg" role="group" aria-label="Side panel"><button type="button" id="showFeed" aria-pressed="true">Activity</button><button type="button" id="showSteps" aria-pressed="false">Steps</button></div></div>
+    <div class="who" id="who">Every step shows here as it happens.</div>
+    <ol class="feed" id="feed" aria-live="polite"></ol>
+    <ol class="feed" id="stepList" hidden aria-label="Steps you can go back to"></ol>
+    <form class="steer" id="steerForm">
+      <input id="steer" autocomplete="off" placeholder="Tell your AI what to do next…" aria-label="Message to your AI">
+      <button class="btn dark" type="submit">Send</button>
+    </form>
+  </aside>
+</div>
+<section class="band connect" id="connect">
+  <h2>Run it live on your Mac</h2>
+  <p>The helper runs the iPhone simulators and Android emulators on your own Mac and streams them here. Your AI connects to it through MCP, so you can switch between Claude Code, Codex and Antigravity and they all see the same screens and notes.</p>
+  <div class="steps" id="steps"></div>
+  <p class="demo" id="demoNote">This page is a demo. The devices and the AI are simulated, so nothing is built or pushed. Start the helper and open it at 127.0.0.1:4545 for the real thing.</p>
+</section>
+
+<div class="pop" id="pop" hidden role="dialog" aria-labelledby="popTitle">
+  <h3 id="popTitle">Book button</h3>
+  <div class="src" id="popSrc"></div>
+  <textarea id="popText" placeholder="What should change?"></textarea>
+  <div class="chips" id="chips"></div>
+  <div class="row"><button class="btn ghost" id="popCancel" type="button">Cancel</button><button class="btn dark" id="popSend" type="button">Ask AI to change it</button></div>
+</div>
+
+<div class="modal" id="agentDlg" hidden role="dialog" aria-labelledby="agentTitle"><div>
+  <h2 id="agentTitle">Switch AI, keep the context</h2>
+  <p id="agentIntro">Out of credits? Hand the work to another AI. It reads the same notes, code and screens and carries on.</p>
+  <div class="agents" id="agents"></div>
+  <div class="row"><button class="btn ghost" id="agentClose" type="button">Close</button></div>
+</div></div>
+
+<div class="modal" id="pushDlg" hidden role="dialog" aria-labelledby="pushTitle"><div>
+  <h2 id="pushTitle">Push to GitHub</h2>
+  <p id="pushIntro">These files changed since the last push.</p>
+  <ul class="files" id="files"></ul>
+  <label for="msg">Commit message</label>
+  <input type="text" id="msg" value="Book button and class list polish">
+  <div class="out" id="pushOut" hidden></div>
+  <div class="row"><button class="btn ghost" id="pushClose" type="button">Cancel</button><button class="btn dark" id="pushGo" type="button">Push</button></div>
+</div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wall = $('#wall'), feed = $('#feed');
+
+const DEVICES = {
+  ios: [
+    {id:'se', name:'iPhone SE', w:375, h:667, kind:'ios-se'},
+    {id:'i16', name:'iPhone 16', w:393, h:852, kind:'ios'},
+    {id:'i16p', name:'iPhone 16 Pro', w:402, h:874, kind:'ios'},
+    {id:'i16pm', name:'iPhone 16 Pro Max', w:440, h:956, kind:'ios'}
+  ],
+  android: [
+    {id:'s25', name:'Galaxy S25', w:360, h:780, kind:'android'},
+    {id:'p9', name:'Pixel 9', w:412, h:915, kind:'android'},
+    {id:'p9xl', name:'Pixel 9 Pro XL', w:448, h:998, kind:'android'},
+    {id:'fold', name:'Pixel 9 Pro Fold (open)', w:700, h:760, kind:'android'}
+  ],
+  mac: [{id:'mac', name:'MacBook Air · app window', w:1200, h:760, kind:'mac'}],
+  win: [{id:'win', name:'Windows 11 · app window', w:1200, h:760, kind:'win'}]
+};
+const PLAT = {ios:'iPhone', android:'Android', mac:'Mac', win:'Windows'};
+const EL = {
+  title:['App title','src/screens/Home.tsx:14'],
+  greet:['Greeting','src/screens/Home.tsx:17'],
+  hero:['Next class banner','src/components/NextClass.tsx:9'],
+  days:['Day picker','src/components/DayPicker.tsx:22'],
+  name:['Class name','src/components/ClassCard.tsx:31'],
+  book:['Book button','src/components/ClassCard.tsx:42'],
+  tabs:['Tab bar','src/navigation/Tabs.tsx:8']
+};
+const CLASSES = [
+  {t:'7:00', n:'Sunrise yoga & deep stretch', c:'Maya', s:4},
+  {t:'12:15', n:'HIIT 30', c:'Leo', s:9},
+  {t:'18:00', n:'Spin', c:'Ana', s:2},
+  {t:'19:30', n:'Strength basics', c:'Ravi', s:11}
+];
+const AGENTS = [
+  {n:'Claude Code', use:94},
+  {n:'Codex', use:22},
+  {n:'Antigravity', use:6}
+];
+
+const st = {
+  plat:'web', mode:'use', paused:false, agent:'Claude Code', live:false,
+  phase:{ios:'idle', android:'idle', mac:'idle', win:'idle'},
+  issue:{ios:true, android:true, mac:false, win:false},
+  flagged:null, booked:{}, tab:'Classes', dark:false, acc:'#ff6f59', ov:{},
+  changed:new Set(['src/components/ClassCard.tsx']), started:{}, sel:null,
+  webView:'all', web:null, webKey:'', webStage:0, webStyle:{}
+};
+
+/* ---------- feed ---------- */
+const now = () => new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+function log(kind, text, who) {
+  const li = document.createElement('li');
+  li.className = kind;
+  const by = who || (kind === 'user' ? 'You' : kind === 'system' ? 'Device lab' : st.agent);
+  li.innerHTML = '<small>' + esc(by) + ' · ' + esc(now()) + '</small>' + esc(text);
+  feed.appendChild(li);
+  while (feed.children.length > 120) feed.firstChild.remove();
+  feed.scrollTop = feed.scrollHeight;
+}
+
+/* ---------- status ---------- */
+function setStatus(text, cls) {
+  $('#state').className = 'pill ' + (cls || '');
+  $('#stateText').textContent = text;
+}
+function syncPause() {
+  $('#pauseBtn').textContent = st.paused ? 'Resume AI' : 'Pause AI';
+  $('#pauseBtn').className = st.paused ? 'btn warn' : 'btn ghost';
+  if (st.paused) setStatus('Paused by you', 'paused');
+  else if (st.live) setStatus(st.liveAgent ? 'Connected' : 'Waiting for your AI', st.liveAgent ? '' : 'wait');
+  else setStatus(queue.length ? 'Working' : 'Waiting for you', queue.length ? '' : 'wait');
+}
+
+/* ---------- demo app rendering ---------- */
+function ov(el) {
+  const o = st.ov[el] || {};
+  let s = '';
+  if (o.bg) s += 'background:' + o.bg + ';';
+  if (o.fg) s += 'color:' + o.fg + ';';
+  if (o.scale) s += 'transform:scale(' + o.scale + ');transform-origin:right center;';
+  if (o.radius != null) s += 'border-radius:' + o.radius + 'px;';
+  if (o.hidden) s += 'display:none;';
+  return s;
+}
+const anim = el => (st.ov[el] && st.ov[el].anim) ? ' bounce' : '';
+const txt = (el, d) => esc((st.ov[el] && st.ov[el].text) || d);
+
+function classList(plat) {
+  const small = plat === 'android' && st.issue.android;
+  return '<div class="list">' + CLASSES.map((c, i) => {
+    const done = st.booked[i];
+    return '<div class="cl" data-el="name"><span class="tm">' + c.t + '</span><div class="ci"><div class="nm' + (st.issue.ios && plat === 'ios' ? ' cut' : '') + '" data-el="name" style="' + ov('name') + '">' + esc(c.n) + '</div><div class="meta">' + esc(c.c) + ' · ' + c.s + ' spots left</div></div>' +
+      '<button class="bk' + (done ? ' done' : '') + (small ? ' small' : '') + anim('book') + '" data-el="book" data-i="' + i + '" style="' + (done ? '' : ov('book')) + '">' + (done ? 'Booked' : txt('book', 'Book')) + '</button></div>';
+  }).join('') + '</div>';
+}
+function bookings() {
+  const b = CLASSES.filter((c, i) => st.booked[i]);
+  return b.length ? '<div class="list">' + b.map(c => '<div class="cl"><span class="tm">' + c.t + '</span><div class="ci"><div class="nm">' + esc(c.n) + '</div><div class="meta">with ' + esc(c.c) + '</div></div></div>').join('') + '</div>'
+    : '<p class="greet">No bookings yet. Book a class to see it here.</p>';
+}
+function content(plat) {
+  if (st.tab === 'Bookings') return '<div class="ttl" style="font-size:24px;margin:8px 0 12px">Your bookings</div>' + bookings();
+  if (st.tab === 'Profile') return '<div class="ttl" style="font-size:24px;margin:8px 0 12px">Profile</div><p class="greet">Sam Lee · member since 2025</p><p class="greet">12 classes this month</p>';
+  return '<div class="hero" data-el="hero" style="' + ov('hero') + '"><small>Your next class</small><b>Spin with Ana</b><small>Today 18:00 · Studio 2</small></div>' +
+    '<div class="days" data-el="days" style="' + ov('days') + '">' + ['M','T','W','T','F','S','S'].map((d, i) => '<span class="' + (i === 2 ? 'on' : '') + '">' + d + '</span>').join('') + '</div>' + classList(plat);
+}
+function tabbar() {
+  return '<div class="tb" data-el="tabs" style="' + ov('tabs') + '">' + ['Classes','Bookings','Profile'].map(t => '<span class="' + (st.tab === t ? 'on' : '') + '" data-tab="' + t + '">' + t + '</span>').join('') + '</div>';
+}
+function appHTML(d) {
+  const dark = st.dark ? ' dark' : '';
+  const vars = '--acc:' + st.acc + ';';
+  const head = '<div class="ah"><div class="ttl' + anim('title') + '" data-el="title" style="' + ov('title') + '">' + txt('title', 'Pulse gym') + '</div><div class="av"></div></div><p class="greet" data-el="greet" style="' + ov('greet') + '">' + txt('greet', 'Good morning, Sam') + '</p>';
+  if (d.kind === 'mac' || d.kind === 'win') {
+    const bar = d.kind === 'mac'
+      ? '<i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="margin-left:10px">Pulse gym</span>'
+      : '<span>Pulse gym</span><em class="wc">—&nbsp;&nbsp;☐&nbsp;&nbsp;✕</em>';
+    return '<div class="app desk' + dark + '" style="' + vars + '"><div class="tbar">' + bar + '</div><div class="dwrap"><div class="dside" data-el="tabs">' +
+      ['Classes','Bookings','Profile'].map(t => '<span class="' + (st.tab === t ? 'on' : '') + '" data-tab="' + t + '">' + t + '</span>').join('') +
+      '</div><div class="dmain">' + head + content(d.kind) + '</div></div></div>';
+  }
+  const ios = d.kind.startsWith('ios');
+  const se = d.kind === 'ios-se';
+  const sbh = se ? 22 : ios ? 54 : 38;
+  const notch = se ? '' : ios ? '<div class="island"></div>' : '<div class="punch"></div>';
+  const wide = d.w > 600 ? ' cards2' : '';
+  return '<div class="app' + dark + wide + '" style="' + vars + '--sbh:' + sbh + 'px;--tbp:' + (se ? 10 : ios ? 30 : 22) + 'px">' +
+    '<div class="sb" style="' + (se ? 'align-items:center;padding:0 8px;font-size:12px' : '') + '">' + notch + '<span>9:41</span><span>' + (ios ? '100%' : '5G 100%') + '</span></div>' +
+    '<div class="body">' + head + content(ios ? 'ios' : 'android') + '</div>' + tabbar() + (se ? '' : '<div class="homeb"></div>') + '</div>';
+}
+
+/* ---------- wall layout ---------- */
+function bezel(d, s) {
+  if (d.kind === 'mac' || d.kind === 'win') return {bz:Math.max(6, 14 * s), r:d.kind === 'mac' ? 16 : 8, ri:d.kind === 'mac' ? 10 : 4};
+  const ios = d.kind.startsWith('ios');
+  return {bz:Math.max(5, 12 * s), r:(d.kind === 'ios-se' ? 44 : ios ? 62 : 46) * s, ri:(d.kind === 'ios-se' ? 4 : ios ? 52 : 38) * s};
+}
+function scaleFor(list) {
+  const avail = wall.clientWidth - 2 * Math.max(16, innerWidth * 0.04);
+  const gap = 22, narrow = avail < 640 && list.length > 1;
+  const perRow = narrow ? 2 : list.length;
+  const widths = list.map(d => d.w).sort((a, b) => b - a).slice(0, perRow);
+  const sumW = widths.reduce((a, b) => a + b, 0) + perRow * 30;
+  const maxH = Math.max(...list.map(d => d.h));
+  const capH = list[0].kind === 'mac' || list[0].kind === 'win' ? 560 : (narrow ? 420 : 540);
+  return Math.min((avail - gap * (perRow - 1)) / sumW, capH / maxH, 1);
+}
+const platOf = d => d.platform || (d.kind.startsWith('ios') ? 'ios' : 'android');
+function devicesFor(p) {
+  // Both: an iPhone and an Android phone side by side (in the demo, the regular size of each).
+  if (p === 'both') return st.live ? (st.liveDevices || []).filter(d => d.platform === 'ios' || d.platform === 'android')
+    : [Object.assign({platform:'ios'}, DEVICES.ios[1]), Object.assign({platform:'android'}, DEVICES.android[1])];
+  if (!st.live) return DEVICES[p];
+  return (st.liveDevices || []).filter(d => d.platform === p);
+}
+function render() {
+  const p = st.plat;
+  if (p === 'web') return renderWeb();
+  wall.className = 'wall' + (st.mode === 'edit' ? ' edit-on' : '');
+  const list = devicesFor(p);
+  if (!list.length) { wall.innerHTML = emptyState(p); return; }
+  const s = scaleFor(list);
+  wall.innerHTML = list.map(d => {
+    const b = bezel(d, s);
+    const W = Math.round(d.w * s), H = Math.round(d.h * s);
+    const inner = st.live
+      ? '<img class="shot" data-live="' + esc(d.id) + '" alt="' + esc(d.name) + ' screen" draggable="false">'
+      : '<div class="screen" style="width:' + d.w + 'px;height:' + d.h + 'px;transform:scale(' + s + ')">' + appHTML(d) + bootLayer(platOf(d)) + '</div>';
+    return '<figure class="dev"><div class="frame' + (d.kind === 'win' ? ' win' : '') + '" style="--bz:' + b.bz + 'px;--r:' + b.r + 'px;--ri:' + b.ri + 'px">' +
+      '<div class="glass" data-dev="' + esc(d.id) + '" style="width:' + W + 'px;height:' + H + 'px">' + inner + '</div></div>' +
+      '<figcaption><b>' + esc(d.name) + '</b>' + d.w + ' × ' + d.h + (d.booted === false ? ' · off' : '') +
+      (st.live && d.booted === false ? '<br><button class="btn" type="button" data-boot="' + esc(platOf(d)) + '" style="margin-top:8px">Start</button>' : '') + '</figcaption></figure>';
+  }).join('');
+  if (st.live) startShots();
+  else {
+    if (st.flagged) wall.querySelectorAll('[data-dev="' + st.flagged + '"] [data-el=name]').forEach((e, i) => { if (i === 1) e.classList.add('flag'); });
+    if (st.sel) wall.querySelectorAll('[data-el="' + st.sel + '"]').forEach(e => e.classList.add('sel'));
+  }
+}
+function bootLayer(p) {
+  const ph = st.phase[p];
+  if (ph === 'ready') return '';
+  return '<div class="boot">' + (ph === 'building' ? 'Building…' : 'Waiting for your AI') + '<div><span class="bp"></span></div></div>';
+}
+function emptyState(p) {
+  if (p === 'both') {
+    const can = ['ios', 'android'].filter(x => st.avail && st.avail[x]);
+    if (!can.length) return '<div class="empty"><h2>No phones set up on this Mac</h2><p>Set up the iPhone or Android steps below, or work on a website: it needs no phones.</p></div>';
+    return '<div class="empty"><h2>No phones running</h2><p>Start one iPhone and one Android phone to see your app on both side by side.</p>' +
+      can.map(x => '<button class="btn" type="button" data-boot="' + x + '" style="margin:4px">Start ' + PLAT[x] + '</button>').join('') + '</div>';
+  }
+  if (p === 'win') return '<div class="empty"><h2>Windows runs in the cloud</h2><p>A Mac cannot run Windows apps for testing without a paid Windows license, so Windows screens come from a cloud machine instead of this Mac.</p></div>';
+  const ok = st.avail && st.avail[p];
+  if (!ok) return '<div class="empty"><h2>' + PLAT[p] + ' is not set up on this Mac</h2><p>' + esc(st.availNote && st.availNote[p] || 'See the setup steps below.') + '</p></div>';
+  return '<div class="empty"><h2>No ' + PLAT[p] + ' screens running</h2><p>Start them here, or ask your AI to call boot_devices.</p><button class="btn" type="button" data-boot="' + p + '">Start ' + PLAT[p] + ' devices</button></div>';
+}
+
+/* ---------- website preview ---------- */
+const WVIEWS = {desktop:{w:1440, h:900, n:'Desktop'}, tablet:{w:834, h:1194, n:'Tablet'}, phone:{w:390, h:844, n:'Phone'}};
+const webViews = () => st.webView === 'all' ? ['desktop', 'tablet', 'phone'] : [st.webView];
+const webSrc = () => st.live ? (st.web && st.web.state === 'running' && st.web.url ? st.web.url + '/' : null) : (st.webStage ? 'demo' : null);
+function webTool() {
+  const seg = '<div class="seg" role="group" aria-label="Screen width">' + ['all', 'desktop', 'tablet', 'phone'].map(v =>
+    '<button type="button" data-wview="' + v + '" aria-pressed="' + (st.webView === v) + '">' + (v === 'all' ? 'All widths' : WVIEWS[v].n) + '</button>').join('') + '</div>';
+  const src = webSrc();
+  let extra = '';
+  if (src) extra += '<button class="btn tint" type="button" id="webReload">Reload</button>';
+  if (src && st.live) extra += '<a class="btn tint" style="display:inline-flex;align-items:center;text-decoration:none" href="' + esc(st.web.url) + '/" target="_blank" rel="noopener">Open in browser</a>' +
+    '<button class="btn tint" type="button" data-wphone="ios">Show on iPhone</button><button class="btn tint" type="button" data-wphone="android">Show on Android</button>';
+  const w = st.web || {};
+  const note = !st.live ? 'Demo: watch an AI build a website. In Edit mode, click any part of it to ask for a change.'
+    : w.state === 'running' ? (w.errors ? w.errors + ' error' + (w.errors > 1 ? 's' : '') + ' in the page. Your AI can read them with website_logs.' : 'Live. Every save shows here at once, at every width.')
+    : '';
+  return '<div class="wtool">' + seg + extra + (note ? '<p class="wnote' + (w.errors && st.live ? ' bad' : '') + '">' + esc(note) + '</p>' : '') + '</div>';
+}
+const IDEAS = ['A landing page for my product, with a sign-up form', 'A personal site with my links and a short bio', 'A one-page portfolio with my best work'];
+function webEmpty() {
+  const w = st.web || {};
+  let h = 'No website running', p = 'Ask your AI to build or start the site. It calls start_website and the site appears here at desktop, tablet and phone widths.', b = '';
+  if (!st.live) { h = 'Starting the website…'; p = 'The AI is setting up the project.'; }
+  else if (w.state === 'starting') { h = 'Starting the website…'; p = 'Running the dev server. This takes a few seconds the first time.'; }
+  else if (w.state === 'crashed') { h = 'The website stopped'; p = w.error || 'See the activity feed.'; b = '<button class="btn" type="button" id="webStart">Start again</button>'; }
+  else if (w.isSite) b = '<button class="btn" type="button" id="webStart">Start website</button>';
+  else {
+    h = 'Build a website and watch it appear';
+    p = 'Tell your AI what you want. It builds here and the site shows at desktop, tablet and phone widths as it goes. Try one:';
+    b = '<div class="ideas">' + IDEAS.map(t => '<button class="btn" type="button" data-idea="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>';
+  }
+  return '<div class="empty"><h2>' + esc(h) + '</h2><p>' + esc(p) + '</p>' + b + '</div>';
+}
+function renderWeb() {
+  wall.className = 'wall web' + (st.mode === 'edit' ? ' edit-on' : '');
+  const views = webViews(), src = webSrc();
+  const w = st.web || {};
+  const key = [views.join(), src, st.live, w.state, w.isSite, st.webView].join('|');
+  if (key !== st.webKey || !wall.querySelector('.wtool')) {
+    st.webKey = key;
+    wall.innerHTML = webTool() + (src ? '<div class="wframes">' + views.map(v =>
+      '<figure class="dev"><div class="bframe"><div class="bbar">' + (v === 'desktop' ? '<span class="dots" aria-hidden="true"></span>' : '') +
+      '<span class="addr" data-addr="' + v + '">/</span></div><div class="bview" data-bview="' + v + '"><iframe data-view="' + v + '" title="Website at ' + WVIEWS[v].n.toLowerCase() + ' width"></iframe></div></div>' +
+      '<figcaption><b>' + WVIEWS[v].n + '</b>' + WVIEWS[v].w + ' × ' + WVIEWS[v].h + '</figcaption></figure>').join('') + '</div>' : webEmpty());
+    wall.querySelectorAll('iframe[data-view]').forEach(f => { if (src === 'demo') f.srcdoc = demoSite(st.webStage); else f.src = src; });
+  } else {
+    // Same site: update the toolbar note only, so the frames keep their page and scroll position.
+    const t = document.createElement('div'); t.innerHTML = webTool();
+    const n = wall.querySelector('.wnote'), m = t.querySelector('.wnote');
+    if (n && m) { n.textContent = m.textContent; n.className = m.className; }
+  }
+  layoutWeb();
+}
+function layoutWeb() {
+  const views = webViews();
+  const row = wall.querySelector('.wframes'), gap = 22;
+  const avail = (row ? row.clientWidth : wall.clientWidth - 2 * Math.max(16, innerWidth * 0.04)) - 8;
+  // Side by side when there is room; on a narrow window the widths stack.
+  const narrow = avail < 640 && views.length > 1;
+  if (row) row.style.flexWrap = narrow ? 'wrap' : 'nowrap';
+  const sumW = views.reduce((a, v) => a + WVIEWS[v].w, 0), maxH = Math.max(...views.map(v => WVIEWS[v].h));
+  const s = narrow ? Math.min(avail / WVIEWS.desktop.w, 1) : Math.min((avail - gap * (views.length - 1)) / sumW, (views.length > 1 ? 520 : 620) / maxH, 1);
+  views.forEach(v => {
+    const box = wall.querySelector('[data-bview="' + v + '"]'), f = box && box.querySelector('iframe');
+    if (!box) return;
+    box.style.width = Math.round(WVIEWS[v].w * s) + 'px'; box.style.height = Math.round(WVIEWS[v].h * s) + 'px';
+    f.style.width = WVIEWS[v].w + 'px'; f.style.height = WVIEWS[v].h + 'px'; f.style.transform = 'scale(' + s + ')';
+  });
+}
+function webMode() { wall.querySelectorAll('iframe[data-view]').forEach(f => { try { f.contentWindow.postMessage({devicelab:true, type:'mode', edit:st.mode === 'edit'}, '*'); } catch (_) {} }); }
+addEventListener('message', e => {
+  const d = e.data;
+  if (!d || !d.devicelab) return;
+  const f = [...wall.querySelectorAll('iframe[data-view]')].find(x => x.contentWindow === e.source);
+  if (!f) return;
+  const v = f.dataset.view;
+  if (d.type === 'ready') { f.contentWindow.postMessage({devicelab:true, type:'mode', edit:st.mode === 'edit'}, '*'); f.contentWindow.postMessage({devicelab:true, type:'where'}, '*'); }
+  if (d.type === 'nav') { const a = wall.querySelector('[data-addr="' + v + '"]'); if (a) a.textContent = d.path || '/'; }
+  if (d.type === 'pick' && st.mode === 'edit') {
+    const r = f.getBoundingClientRect(), s = r.width / WVIEWS[v].w, el = d.element || {};
+    const title = (el.components && el.components[0] ? el.components[0] + ' · ' : '') + (el.text ? '“' + el.text.slice(0, 48) + '”' : '<' + el.tag + '>');
+    const src = [el.file, el.selector].filter(Boolean).join(' · ') || ('<' + el.tag + '>');
+    openPop(r.left + d.x * s, r.top + d.y * s, title, src + ' · ' + WVIEWS[v].n.toLowerCase() + ' view', {web:{view:v, path:d.path, vw:d.vw}, element:el});
+  }
+});
+wall.addEventListener('click', async e => {
+  const idea = e.target.closest('[data-idea]');
+  if (idea) { $('#steer').value = 'Build ' + idea.dataset.idea.charAt(0).toLowerCase() + idea.dataset.idea.slice(1) + ' in this project, then start_website so I can watch it.'; $('#steer').focus(); return; }
+  const b = e.target.closest('[data-wview],#webReload,#webStart,[data-wphone]');
+  if (!b) return;
+  if (b.dataset.wview) { st.webView = b.dataset.wview; try { localStorage.setItem('lab.wview', st.webView); } catch (_) {} renderWeb(); return; }
+  if (b.id === 'webReload') { wall.querySelectorAll('iframe[data-view]').forEach(f => { if (f.srcdoc) f.srcdoc = demoSite(st.webStage); else f.src = f.src; }); return; }
+  if (b.id === 'webStart') { b.disabled = true; b.textContent = 'Starting…'; const r = await api('/api/website/start', {}); if (r && !r.ok) log('issue', r.error, 'Device lab'); refresh(); return; }
+  if (b.dataset.wphone) { b.disabled = true; const r = await api('/api/website/phones', {platform:b.dataset.wphone}); b.disabled = false; if (r && !r.ok) log('issue', r.error, 'Device lab'); else if (r) log('ok', r.text, 'Device lab'); }
+});
+try { const v = localStorage.getItem('lab.wview'); if (WVIEWS[v] || v === 'all') st.webView = v; } catch (_) {}
+
+/* The demo website: built in steps by the simulated AI, so the wall shows what a real build looks like. */
+function demoSite(stage) {
+  const inj = location.pathname.startsWith('/devicelab') ? '/devicelab/inject.js' : '/inject.js';
+  const c = Object.assign({accent:'#2f6ae0', ink:'#1d1d1f', hero:'#f5f5f7'}, st.webStyle);
+  const css = '*{box-sizing:border-box}body{margin:0;font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:' + c.ink + ';background:#fff;-webkit-font-smoothing:antialiased}' +
+    'nav{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(20px,5vw);height:52px;background:rgba(255,255,255,.8);backdrop-filter:blur(20px);border-bottom:.5px solid #d2d2d7;z-index:2}' +
+    'nav b{font-size:19px;letter-spacing:-.02em}nav .links{display:flex;gap:24px;font-size:14px}nav a{color:' + c.ink + ';text-decoration:none}' +
+    '.cta{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:980px;background:' + c.accent + ';color:#fff;font-weight:600;font-size:17px;text-decoration:none;border:0}' +
+    '.hero{background:' + c.hero + ';text-align:center;padding:72px max(20px,5vw) 64px}.hero h1{font-size:clamp(40px,6vw,64px);line-height:1.05;letter-spacing:-.03em;margin:0 0 12px}.hero p{font-size:21px;color:#515154;margin:0 auto 28px;max-width:30em}' +
+    'section.grid{padding:56px max(20px,5vw);display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}' +
+    '.card{border-radius:18px;background:#f5f5f7;padding:24px}.card h3{margin:0 0 4px;font-size:21px;letter-spacing:-.01em}.card p{margin:0 0 14px;color:#515154;font-size:15px}.card .tm{font-weight:600;font-size:15px;color:' + c.accent + '}' +
+    '.price{text-align:center;padding:24px max(20px,5vw) 64px}.price h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;margin:0 0 8px}.price p{color:#515154;margin:0 0 24px}' +
+    'footer{border-top:.5px solid #d2d2d7;padding:20px max(20px,5vw);font-size:12px;color:#6e6e73}' +
+    '@media(max-width:600px){nav .links{display:none}.hero{padding:48px 20px}.hero p{font-size:17px}}';
+  const classes = [['Morning flow', 'Yoga · 45 min · Maya', '7:00'], ['Power cycle', 'Cycling · 30 min · Leo', '12:15'], ['Strength basics', 'Weights · 50 min · Sam', '18:00']];
+  let body = '';
+  if (stage >= 1) body += '<nav><b>Pulse</b><div class="links"><a href="#">Classes</a><a href="#">Coaches</a><a href="#">Pricing</a></div><a class="cta" href="#">Join</a></nav>' +
+    '<header class="hero"><h1>Find your next class.</h1><p>Book yoga, cycling and strength classes near you in two taps.</p><a class="cta" href="#">Book a free class</a></header>';
+  if (stage >= 2) body += '<section class="grid">' + classes.map(k => '<article class="card"><h3>' + k[0] + '</h3><p>' + k[1] + '</p><span class="tm">Today ' + k[2] + '</span></article>').join('') + '</section>';
+  if (stage >= 3) body += '<section class="price"><h2>One plan. Every class.</h2><p>$29 a month. Cancel any time.</p><a class="cta" href="#">Start free week</a></section><footer>Pulse · A sample site built in Device lab</footer>';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css + '</style><script src="' + inj + '" data-demo></' + 'script></head><body>' + body + '</body></html>';
+}
+function webStep(n) { st.webStage = n; if (st.plat === 'web') { st.webKey = ''; renderWeb(); } }
+function demoWebChange(el, text) {
+  const t = text.toLowerCase(), col = Object.keys(COLORS).find(c => t.includes(c));
+  const what = (el.components && el.components[0]) || (el.text ? '“' + el.text.slice(0, 30) + '”' : '<' + el.tag + '>');
+  const steps = [[700, 'agent', 'Found ' + what + ' in src/app/page.tsx', null]];
+  if (col) steps.push([1100, '', '', () => {
+    if (el.tag === 'a' || /cta/.test(el.selector || '')) st.webStyle.accent = COLORS[col];
+    else if (/hero|h1|header/.test(el.selector || '') || el.tag === 'h1') st.webStyle.hero = COLORS[col] === '#ffffff' ? '#ffffff' : COLORS[col] + '22';
+    else st.webStyle.accent = COLORS[col];
+    log('agent', 'Edited src/app/page.tsx', 'Files'); webStep(st.webStage); demoStep('Claude Code: page.tsx (' + text.slice(0, 40) + ')', ['src/app/page.tsx']);
+  }], [900, 'agent', 'Looking at the website at every width', null], [800, 'ok', 'Changed ' + what + '. Desktop, tablet and phone all look right.', null]);
+  else steps.push([1000, 'agent', 'In this demo I only change colours; your real AI reads your words and changes the code.', null]);
+  push(steps);
+}
+
+/* ---------- steps: go back to any earlier version ---------- */
+st.demoSteps = [];
+function showSide(which) {
+  const steps = which === 'steps';
+  $('#showFeed').setAttribute('aria-pressed', String(!steps)); $('#showSteps').setAttribute('aria-pressed', String(steps));
+  $('#feed').hidden = steps; $('#stepList').hidden = !steps;
+  $('#who').textContent = steps ? 'Each save by your AI is a step. Go back to any of them; going back is a step too, so you can undo it.' : (st.whoText || 'Every step shows here as it happens.');
+  if (steps) loadSteps();
+}
+$('#showFeed').addEventListener('click', () => showSide('feed'));
+$('#showSteps').addEventListener('click', () => showSide('steps'));
+async function loadSteps() {
+  let list;
+  if (st.live) { const r = await api('/api/steps'); list = (r && r.steps) || []; }
+  else list = st.demoSteps.slice().reverse().map((x, i) => Object.assign({current:i === 0}, x));
+  const el = $('#stepList');
+  if (!list.length) { el.innerHTML = '<li class="system">No steps yet. They appear as your AI saves files.</li>'; return; }
+  el.innerHTML = list.map(x => {
+    const files = (x.files || []).map(f => f.path.split('/').pop());
+    const fl = files.length ? (files.length > 4 ? files.slice(0, 4).join(', ') + ' and ' + (files.length - 4) + ' more' : files.join(', ')) : '';
+    const when = new Date(x.time).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+    return '<li class="stp"><small>' + esc(when) + (files.length ? ' · ' + files.length + ' file' + (files.length > 1 ? 's' : '') : '') + '</small><b>' + esc(x.label) + '</b>' +
+      (fl ? '<div class="fl">' + esc(fl) + '</div>' : '') +
+      (x.note && /^request: /.test(x.note) ? '<div class="fl">You asked: ' + esc(x.note.slice(9, 160)) + '</div>' : '') +
+      (st.live && files.length ? '<button type="button" class="seediff" data-diff="' + esc(x.id) + '" aria-expanded="false">See what changed</button><pre class="diff" hidden></pre>' : '') +
+      (x.current ? '<span class="now">Now</span>' : '<button type="button" data-restore="' + esc(x.id) + '">Go back here</button>') + '</li>';
+  }).join('');
+}
+// Shows the change of one step as a colour-coded patch: green lines were added, red removed.
+async function showDiff(b) {
+  const pre = b.nextElementSibling, open = b.getAttribute('aria-expanded') === 'true';
+  b.setAttribute('aria-expanded', String(!open)); b.textContent = open ? 'See what changed' : 'Hide change'; pre.hidden = open;
+  if (open || pre.dataset.loaded) return;
+  pre.textContent = 'Loading…';
+  const r = await api('/api/steps/diff?id=' + encodeURIComponent(b.dataset.diff));
+  const text = (r && r.diff) || (r && r.error) || 'Could not load the change.';
+  pre.innerHTML = text.split('\n').filter(l => !/^(index [0-9a-f]|--- |\+\+\+ |new file mode|deleted file mode|similarity index)/.test(l)).map(l => {
+    const c = /^(\+\+\+|---)/.test(l) ? 'f' : l[0] === '+' ? 'a' : l[0] === '-' ? 'd' : /^@@/.test(l) ? 'h' : /^diff --git/.test(l) ? 'f' : '';
+    return '<span' + (c ? ' class="' + c + '"' : '') + '>' + esc(/^diff --git a\/(\S+)/.test(l) ? '▸ ' + l.match(/^diff --git a\/(\S+)/)[1] : l) + '</span>';
+  }).join('\n');
+  pre.dataset.loaded = '1';
+}
+$('#stepList').addEventListener('click', async e => {
+  const d = e.target.closest('[data-diff]'); if (d) return showDiff(d);
+  const b = e.target.closest('[data-restore]'); if (!b) return;
+  // Two taps: the first asks, the second goes back.
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to go back'; setTimeout(() => { if (b.isConnected) { b.classList.remove('sure'); b.textContent = 'Go back here'; } }, 4000); return; }
+  b.disabled = true; b.textContent = 'Going back…';
+  if (st.live) { const r = await api('/api/steps/restore', {id:b.dataset.restore}); if (r && r.ok) log('ok', 'Went back to: ' + r.label + '. Your AI was told.', 'Steps'); }
+  else {
+    const x = st.demoSteps.find(s => s.id === b.dataset.restore);
+    log('user', 'Went back to: ' + x.label); st.webStyle = Object.assign({}, x.style); webStep(x.stage);
+    st.demoSteps.push({id:'d' + st.demoSteps.length, time:Date.now(), label:'Went back to: ' + x.label, files:x.files, stage:x.stage, style:Object.assign({}, x.style)});
+  }
+  loadSteps();
+});
+function demoStep(label, files) { st.demoSteps.push({id:'d' + st.demoSteps.length, time:Date.now(), label, files:files.map(p => ({path:p})), stage:st.webStage, style:Object.assign({}, st.webStyle)}); if (!$('#stepList').hidden) loadSteps(); }
+
+/* ---------- demo agent timeline ---------- */
+const queue = [];
+let timer = null;
+function push(steps) { queue.push(...steps); if (!timer && !st.paused) next(); syncPause(); }
+function next() {
+  timer = null;
+  if (st.paused || !queue.length) { syncPause(); return; }
+  const [delay, kind, text, fn] = queue[0];
+  timer = setTimeout(() => {
+    timer = null;
+    if (st.paused) return;
+    queue.shift();
+    if (text) log(kind, text);
+    if (fn) fn();
+    next();
+  }, delay);
+  syncPause();
+}
+function build(p) {
+  st.phase[p] = 'building';
+  if (st.plat === p || st.plat === 'both') { render(); requestAnimationFrame(() => requestAnimationFrame(() => wall.querySelectorAll('.bp').forEach(e => { e.style.width = '100%'; }))); }
+}
+function ready(p) { st.phase[p] = 'ready'; if (st.plat === p || st.plat === 'both') render(); }
+function tapAll(sel) {
+  if (st.plat === 'win' && st.live) return;
+  wall.querySelectorAll('.glass').forEach(g => {
+    const el = g.querySelector(sel);
+    if (!el) return;
+    const gr = g.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const dot = document.createElement('span');
+    dot.className = 'tap';
+    dot.style.left = (r.left - gr.left + r.width / 2) + 'px';
+    dot.style.top = (r.top - gr.top + r.height / 2) + 'px';
+    g.appendChild(dot);
+    setTimeout(() => dot.remove(), 950);
+  });
+}
+const PLANS = {
+  ios: () => [
+    [500, 'system', 'Claude Code connected through MCP', null],
+    [700, 'agent', 'Read AGENTS.md and 12 handoff notes from the last session', null],
+    [900, 'agent', 'Building for iOS', () => build('ios')],
+    [2500, 'ok', 'Installed and opened on 4 iPhones', () => ready('ios')],
+    [1300, 'agent', 'Testing: tap Book on HIIT 30 on every iPhone', () => tapAll('[data-i="1"]')],
+    [700, '', '', () => { st.booked[1] = true; render(); }],
+    [1300, 'issue', 'Problem: the first class name is cut off on iPhone SE', () => { st.flagged = 'se'; render(); }],
+    [1700, 'agent', 'Fixing src/components/ClassCard.tsx:31 so long names wrap', null],
+    [1400, 'ok', 'Fixed. Checked again on all 4 iPhones', () => { st.issue.ios = false; st.flagged = null; render(); }],
+    [700, 'agent', 'Waiting for you. Switch to Edit and click anything to change it.', null]
+  ],
+  android: () => [
+    [500, 'agent', 'Building for Android', () => build('android')],
+    [2400, 'ok', 'Installed and opened on 4 Android devices', () => ready('android')],
+    [1200, 'agent', 'Checking tap targets on every screen', () => tapAll('[data-i="0"]')],
+    [1200, 'issue', 'Problem: Book is smaller than 48dp on Android, hard to tap', () => { st.flagged = 's25'; render(); }],
+    [1600, 'ok', 'Fixed button padding. Checked again on 4 devices', () => { st.issue.android = false; st.flagged = null; render(); }]
+  ],
+  mac: () => [
+    [500, 'agent', 'Building the Mac app', () => build('mac')],
+    [2400, 'ok', 'Opened the Mac app and checked window resizing', () => ready('mac')],
+    [900, 'ok', 'Keyboard shortcuts and menu bar checked', null]
+  ],
+  win: () => [
+    [500, 'agent', 'Building for Windows on the cloud machine', () => build('win')],
+    [2400, 'ok', 'Opened on Windows 11 and checked the layout', () => ready('win')]
+  ]
+};
+PLANS.web = () => [
+  [500, 'agent', 'Read the brief: a gym that wants more class bookings', null],
+  [900, 'agent', 'Started the website: npm run dev', null],
+  [1200, 'agent', 'Edited src/app/page.tsx', () => { webStep(1); demoStep('Claude Code: page.tsx', ['src/app/page.tsx']); }],
+  [900, 'agent', 'Read the Apple design skill: system font, 44 pt targets, 4.5:1 contrast', null],
+  [1500, 'agent', 'Edited src/components/ClassCard.tsx', () => { webStep(2); demoStep('Claude Code: ClassCard.tsx', ['src/components/ClassCard.tsx']); }],
+  [1100, 'agent', 'Looking at the website at every width', null],
+  [1300, 'agent', 'Edited src/app/page.tsx', () => { webStep(3); demoStep('Claude Code: page.tsx', ['src/app/page.tsx']); }],
+  [900, 'ok', 'Done. Desktop, tablet and phone checked. Click Edit to ask for a change.', null]
+];
+function startPlan(p) { if (p === 'both') { startPlan('ios'); startPlan('android'); return; } if (st.started[p] || st.live || !PLANS[p]) return; st.started[p] = true; push(PLANS[p]()); }
+
+/* ---------- understanding a change request (demo) ---------- */
+const COLORS = {red:'#e5484d', blue:'#2f6fed', green:'#0aa06e', black:'#111111', purple:'#7c4dff', orange:'#f97316', pink:'#e8508a', teal:'#0d9488', yellow:'#eab308', white:'#ffffff', coral:'#ff6f59'};
+function interpret(el, text) {
+  const t = text.toLowerCase(), o = Object.assign({}, st.ov[el] || {}), did = [];
+  const col = Object.keys(COLORS).find(c => t.includes(c));
+  if (/dark/.test(t)) { st.dark = !/light/.test(t); did.push('dark mode ' + (st.dark ? 'on' : 'off')); }
+  if (col) { if (el === 'book' || el === 'hero') o.bg = COLORS[col]; else o.fg = COLORS[col]; did.push(col); }
+  if (/bigger|larger|huge/.test(t)) { o.scale = (o.scale || 1) * 1.18; did.push('bigger'); }
+  if (/smaller|tiny/.test(t)) { o.scale = (o.scale || 1) * 0.85; did.push('smaller'); }
+  if (/round|pill/.test(t)) { o.radius = 999; did.push('rounder'); }
+  if (/square|sharp/.test(t)) { o.radius = 4; did.push('square corners'); }
+  if (/anim|bounce|pulse|wiggle/.test(t)) { o.anim = true; did.push('a bounce animation'); }
+  if (/hide|remove|delete/.test(t)) { o.hidden = true; did.push('hidden'); }
+  const q = text.match(/["“'‘]([^"”'’]{1,30})["”'’]/);
+  if (q) { o.text = q[1]; did.push('text "' + q[1] + '"'); }
+  st.ov[el] = o;
+  return did;
+}
+function requestChange(el, text) {
+  const [name, src] = EL[el] || ['Screen', 'src/App.tsx'];
+  log('user', name + ': ' + text);
+  if (st.live) return;
+  push([
+    [600, 'agent', 'Editing ' + src, null],
+    [1300, '', '', () => {
+      const did = interpret(el, text);
+      const n = devicesFor(st.plat).length;
+      if (did.length) { st.changed.add(src.split(':')[0]); st.sel = null; render(); tapAll('[data-el="' + el + '"]'); log('ok', 'Changed ' + name.toLowerCase() + ' (' + did.join(', ') + '). Checked on ' + n + (n > 1 ? ' screens' : ' screen')); }
+      else log('agent', 'In this demo I can change colour, size, corners, animation, hide it, dark mode, or text in quotes. Your real AI can do anything you ask.');
+    }]
+  ]);
+}
+
+/* ---------- edit popover ---------- */
+const pop = $('#pop');
+let popTarget = null;
+const CHIPS = ['Make it bigger', 'Make it green', 'Round the corners', 'Change the text to "Reserve"', 'Add a bounce animation', 'Dark mode'];
+$('#chips').innerHTML = CHIPS.map(c => '<button type="button">' + esc(c) + '</button>').join('');
+$('#chips').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') { $('#popText').value = e.target.textContent; $('#popText').focus(); } });
+function openPop(x, y, title, src, target) {
+  popTarget = target;
+  $('#popTitle').textContent = title;
+  $('#popSrc').textContent = src;
+  $('#popText').value = '';
+  pop.hidden = false;
+  const r = pop.getBoundingClientRect();
+  pop.style.left = Math.max(12, Math.min(x + 12, innerWidth - r.width - 12)) + 'px';
+  pop.style.top = Math.max(12, Math.min(y + 12, innerHeight - r.height - 12)) + 'px';
+  $('#popText').focus();
+}
+function closePop() { pop.hidden = true; st.sel = null; wall.querySelectorAll('.sel').forEach(e => e.classList.remove('sel')); }
+$('#popCancel').addEventListener('click', closePop);
+$('#popSend').addEventListener('click', sendPop);
+$('#popText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPop(); } if (e.key === 'Escape') closePop(); });
+async function sendPop() {
+  const text = $('#popText').value.trim();
+  if (!text || !popTarget) return;
+  const t = popTarget;
+  pop.hidden = true;
+  if (t.web) {
+    if (st.live) await api('/api/feedback', {web:t.web, element:t.element, text});
+    else { log('user', ((t.element.components && t.element.components[0]) || t.element.text || '<' + t.element.tag + '>').slice(0, 40) + ' on the website: ' + text); demoWebChange(t.element, text); }
+    return;
+  }
+  if (st.live) {
+    await api('/api/feedback', {id:t.id, nx:t.nx, ny:t.ny, element:t.element, text});
+  } else requestChange(t.el, text);
+}
+
+/* ---------- clicks on screens ---------- */
+wall.addEventListener('click', async e => {
+  const boot = e.target.closest('[data-boot]');
+  if (boot) { boot.disabled = true; boot.textContent = 'Starting…'; await api('/api/boot', {platform:boot.dataset.boot}); return; }
+  const g = e.target.closest('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+  if (st.live) {
+    const id = g.dataset.dev;
+    if (st.mode === 'use') { ripple(g, e.clientX - r.left, e.clientY - r.top); api('/api/tap', {id, nx, ny}); return; }
+    const res = await api('/api/inspect', {id, nx, ny});
+    const elx = res && res.element;
+    const title = elx ? (elx.label || elx.type || 'Element') : 'This spot';
+    const src = elx ? [elx.type, elx.id && ('id ' + elx.id)].filter(Boolean).join(' · ') : 'Your AI gets a screenshot and the exact point';
+    openPop(e.clientX, e.clientY, title, src, {id, nx, ny, element:elx});
+    return;
+  }
+  const gd = devicesFor(st.plat).find(d => d.id === g.dataset.dev);
+  if (st.phase[gd ? platOf(gd) : st.plat] !== 'ready') return;
+  const target = e.target.closest('[data-el],[data-tab]');
+  if (st.mode === 'use') {
+    ripple(g, e.clientX - r.left, e.clientY - r.top);
+    if (!target) return;
+    if (target.dataset.tab) { st.tab = target.dataset.tab; render(); return; }
+    if (target.dataset.el === 'book') { const i = +target.dataset.i; st.booked[i] = !st.booked[i]; render(); }
+    return;
+  }
+  const el = target ? (target.dataset.el || 'tabs') : null;
+  if (!el) return;
+  st.sel = el;
+  wall.querySelectorAll('.sel').forEach(x => x.classList.remove('sel'));
+  wall.querySelectorAll('[data-el="' + el + '"]').forEach(x => x.classList.add('sel'));
+  openPop(e.clientX, e.clientY, EL[el][0], EL[el][1] + ' · shown on ' + devicesFor(st.plat).length + ' screens', {el});
+});
+wall.addEventListener('mouseover', e => {
+  if (st.mode !== 'edit' || st.live) return;
+  const t = e.target.closest('[data-el]');
+  wall.querySelectorAll('.hov').forEach(x => x.classList.remove('hov'));
+  if (t) t.classList.add('hov');
+});
+function ripple(g, x, y) {
+  const d = document.createElement('span');
+  d.className = 'tap'; d.style.left = x + 'px'; d.style.top = y + 'px';
+  g.appendChild(d); setTimeout(() => d.remove(), 950);
+}
+
+/* ---------- controls ---------- */
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  st.plat = b.dataset.p;
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  closePop(); render(); startPlan(st.plat);
+  try { localStorage.setItem('lab.tab', st.plat); } catch (_) {}
+});
+function setMode(m) {
+  st.mode = m;
+  $('#modeUse').setAttribute('aria-pressed', String(m === 'use'));
+  $('#modeEdit').setAttribute('aria-pressed', String(m === 'edit'));
+  $('#modeNote').textContent = m === 'use' ? 'Clicks go to the app, like a real finger.' : 'Click any part of any screen and say what should change. Your AI gets the element and its code location.';
+  closePop(); render(); webMode();
+}
+$('#modeUse').addEventListener('click', () => setMode('use'));
+$('#modeEdit').addEventListener('click', () => setMode('edit'));
+$('#pauseBtn').addEventListener('click', async () => {
+  st.paused = !st.paused;
+  if (st.live) await api('/api/pause', {paused:st.paused});
+  else {
+    log('user', st.paused ? 'Paused the AI' : 'Resumed the AI');
+    if (!st.paused) next();
+    else if (timer) { clearTimeout(timer); timer = null; }
+  }
+  syncPause();
+});
+$('#steerForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = $('#steer').value.trim(); if (!text) return;
+  $('#steer').value = '';
+  if (st.live) { await api('/api/steer', {text}); return; }
+  log('user', text);
+  const t = text.toLowerCase();
+  const col = Object.keys(COLORS).find(c => t.includes(c));
+  if (/dark/.test(t) || (col && /(colou?r|theme|accent|brand)/.test(t))) {
+    push([[700, 'agent', 'Updating the theme in src/theme.ts', null], [1100, '', '', () => {
+      if (/dark/.test(t)) st.dark = !/light/.test(t);
+      if (col && /(colou?r|theme|accent|brand)/.test(t)) st.acc = COLORS[col];
+      st.changed.add('src/theme.ts'); render(); log('ok', 'Theme updated on every screen');
+    }]]);
+  } else push([[800, 'agent', 'Got it. In this demo I only change colours and dark mode from here; your real AI reads this message and does the work.', null]]);
+});
+
+/* agent switching */
+function renderAgents() {
+  if (st.live) {
+    $('#agentIntro').textContent = 'Your AI runs in its own app. Connect any of these to the helper and they all share the same notes, code and screens. Connected now: ' + (st.liveAgent || 'none yet') + '.';
+    $('#agents').innerHTML = SETUP.agents.map(a => '<div class="ag"><b>' + esc(a.n) + '</b><small>' + esc(a.how) + '</small><div class="code" style="grid-column:1/3"><pre>' + esc(a.code.replaceAll('/path/to/device-lab/helper', st.helperDir || '/path/to/device-lab/helper')) + '</pre><button type="button" data-copy>Copy</button></div></div>').join('');
+    return;
+  }
+  $('#agents').innerHTML = AGENTS.map(a => '<div class="ag"><b>' + esc(a.n) + (a.n === st.agent ? ' · in use' : '') + '</b><div class="meter"><span class="' + (a.use > 85 ? 'hi' : '') + '" style="width:' + a.use + '%"></span></div><small>' + a.use + '% of this week\'s plan used</small>' +
+    (a.n === st.agent ? '' : '<button class="btn dark" type="button" data-agent="' + esc(a.n) + '">Switch</button>') + '</div>').join('');
+}
+$('#agentBtn').addEventListener('click', () => { renderAgents(); $('#agentDlg').hidden = false; });
+$('#agentClose').addEventListener('click', () => { $('#agentDlg').hidden = true; });
+$('#agents').addEventListener('click', e => {
+  const b = e.target.closest('[data-agent]'); if (!b) return;
+  const prev = st.agent, nextA = b.dataset.agent;
+  $('#agentDlg').hidden = true;
+  log('system', prev + ' saved a handoff note: screens built, Book flow tested, ' + st.changed.size + ' files changed');
+  st.agent = nextA; $('#agentName').textContent = nextA;
+  push([
+    [700, 'system', nextA + ' connected through MCP', null],
+    [900, 'agent', 'Loaded the same context: code, notes from ' + prev + ', and live screens of every device', null],
+    [900, 'agent', 'Carrying on where ' + prev + ' stopped', null]
+  ]);
+});
+
+/* push */
+$('#pushBtn').addEventListener('click', () => {
+  $('#pushOut').hidden = true; $('#pushGo').disabled = false;
+  if (st.live) { pushList(); }
+  else $('#files').innerHTML = [...st.changed].map(f => '<li>' + esc(f) + '</li>').join('');
+  $('#pushDlg').hidden = false; $('#msg').focus();
+});
+$('#pushClose').addEventListener('click', () => { $('#pushDlg').hidden = true; });
+// Live: the real changed files, ticked by default. Files that may hold keys or passwords are shown but never pushed.
+async function pushList() {
+  $('#pushIntro').textContent = 'Checking what changed…'; $('#files').innerHTML = '';
+  const r = await api('/api/changes');
+  if (!r) return;
+  if (!r.repo) { $('#pushIntro').textContent = 'This folder is not a git repository yet. Pushing starts one and makes a private GitHub repo.'; return; }
+  if (!r.files.length) { $('#pushIntro').textContent = 'Nothing changed since the last commit.'; $('#pushGo').disabled = true; return; }
+  const secrets = r.files.filter(f => f.secret).length;
+  $('#pushIntro').textContent = r.files.length + ' file' + (r.files.length > 1 ? 's' : '') + ' changed. Untick any you do not want to push.' + (secrets ? ' Files that may hold keys or passwords are never pushed.' : '');
+  $('#files').innerHTML = r.files.map(f => '<li><label class="pf"><input type="checkbox" value="' + esc(f.path) + '"' + (f.secret ? ' disabled' : ' checked') + '> <span>' + esc(f.path) + '</span> <small>' + esc(f.secret ? 'secret, not pushed' : f.status) + '</small></label></li>').join('');
+}
+$('#pushGo').addEventListener('click', async () => {
+  const message = $('#msg').value.trim() || 'Update from device lab';
+  $('#pushGo').disabled = true;
+  if (st.live) {
+    const files = [...document.querySelectorAll('#files input:checked')].map(i => i.value);
+    const r = await api('/api/push', document.querySelector('#files input') ? {message, files} : {message});
+    $('#pushOut').hidden = false; $('#pushOut').textContent = r ? r.output : 'The helper did not answer.';
+    $('#pushGo').disabled = false; return;
+  }
+  $('#pushDlg').hidden = true;
+  const sha = Math.random().toString(16).slice(2, 9);
+  log('ok', 'Pushed ' + st.changed.size + ' files to GitHub · main · ' + sha + ' (demo, nothing was sent)');
+  st.changed.clear();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#agentDlg').hidden = true; $('#pushDlg').hidden = true; closePop(); } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.parentElement.querySelector('pre').textContent); b.textContent = 'Copied'; }
+  catch (_) { b.textContent = 'Select and copy'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+});
+
+/* setup steps */
+const SETUP = {
+  steps: [
+    {h:'1. Start the helper on your Mac', p:'Needs only Node 18+ and git for websites. Xcode (iPhone) and Android Studio are optional, for phone apps. Point it at your project folder.', code:'node device-lab/helper/lab.mjs start --project ~/code/my-site'},
+    {h:'2. Connect your AI', p:'Any AI that speaks MCP works. Claude Code (the second line starts Claude so messages from the wall wake it):', code:'claude mcp add device-lab -- node /path/to/device-lab/helper/channel.mjs\nclaude --dangerously-load-development-channels server:device-lab'},
+    {h:'3. Watch and steer', p:'Open the live wall, then ask your AI to build. Pause, type, or click a screen to change it.', code:'open http://127.0.0.1:4545'}
+  ],
+  agents: [
+    {n:'Claude Code', how:'Run the first line once. Start Claude with the second line so messages from the wall wake it:', code:'claude mcp add device-lab -- node /path/to/device-lab/helper/channel.mjs\nclaude --dangerously-load-development-channels server:device-lab'},
+    {n:'Codex', how:'Add to ~/.codex/config.toml:', code:'[mcp_servers.device-lab]\ncommand = "node"\nargs = ["/path/to/device-lab/helper/mcp-stdio.mjs"]'},
+    {n:'Antigravity', how:'Add to the MCP config (Manage MCP servers, View raw config):', code:'{"mcpServers": {"device-lab": {"command": "node", "args": ["/path/to/device-lab/helper/mcp-stdio.mjs"]}}}'}
+  ]
+};
+function renderSetupSteps() {
+  const real = c => st.helperDir ? c.replaceAll('/path/to/device-lab/helper', st.helperDir).replaceAll('device-lab/helper/lab.mjs', st.helperDir + '/lab.mjs') : c;
+  $('#steps').innerHTML = SETUP.steps.map(s => '<div class="step"><h3>' + esc(s.h) + '</h3><p>' + esc(s.p) + '</p><div class="code"><pre>' + esc(real(s.code)) + '</pre><button type="button" data-copy>Copy</button></div></div>').join('');
+}
+renderSetupSteps();
+
+/* ---------- live mode (served by the helper) ---------- */
+async function api(path, body) {
+  try {
+    const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : {});
+    if (!r.ok) {
+      const t = await r.text(); let m = t; try { m = JSON.parse(t).error || t; } catch {}
+      // Taps on a phone that is off: say it plainly instead of a raw error.
+      if (/is not running/.test(m)) m = 'That phone is off. Press Start, or ask your AI to boot the devices.';
+      log('issue', m.slice(0, 200), 'Device lab'); return null;
+    }
+    return await r.json();
+  } catch (err) { if (st.live) log('issue', 'Lost the helper: ' + err.message, 'Device lab'); return null; }
+}
+const shots = new Map();
+function startShots() {
+  wall.querySelectorAll('img[data-live]').forEach(img => {
+    const id = img.dataset.live;
+    const load = () => { if (!img.isConnected) return; img.src = '/screen/' + encodeURIComponent(id) + '?t=' + Date.now(); };
+    // About one frame a second per phone; much slower while the window is hidden.
+    const later = ms => setTimeout(load, document.hidden ? 5000 : ms);
+    img.onload = () => later(800);
+    img.onerror = () => later(2500);
+    load();
+  });
+}
+async function refresh() {
+  const s = await api('/api/status');
+  if (!s) return;
+  const sig = JSON.stringify(s.devices.map(d => [d.id, d.booted, d.w, d.h]));
+  st.liveDevices = s.devices.map(d => Object.assign({}, d, {kind: d.platform === 'ios' ? (d.h < 700 ? 'ios-se' : 'ios') : d.platform}));
+  st.avail = s.available; st.availNote = s.notes;
+  st.paused = s.paused; st.liveAgent = s.agent;
+  if (st.helperDir !== s.helperDir) { st.helperDir = s.helperDir; renderSetupSteps(); }
+  const firstWeb = !st.web;
+  st.web = s.web || null;
+  if (firstWeb && st.web && !st.web.isSite && ['expo', 'flutter', 'native'].includes(s.kind) && !st.savedTab) { st.plat = 'ios'; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.p === 'ios'))); render(); }
+  if (firstWeb && st.web && st.web.isSite && !st.savedTab) { st.plat = 'web'; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.p === 'web'))); }
+  if (st.plat === 'web') renderWeb();
+  $('#agentName').textContent = s.agent || 'not connected';
+  $('#proj').textContent = s.projectName + (s.mock ? ' · mock devices' : '');
+  st.whoText = s.pending ? (s.pending === 1 ? '1 message' : s.pending + ' messages') + ' waiting for your AI. If it has stopped, type "check the lab" in its window.' : 'Every step your AI takes shows here.';
+  if ($('#stepList').hidden) $('#who').textContent = st.whoText;
+  if (sig !== st.sig) { st.sig = sig; render(); }
+  syncPause();
+}
+async function goLive() {
+  st.live = true;
+  $('#demoNote').hidden = true;
+  $('#connect h2').textContent = 'Connect your AI';
+  feed.innerHTML = '';
+  await refresh();
+  const es = new EventSource('/api/events');
+  es.onmessage = m => { try { const ev = JSON.parse(m.data); log(ev.kind, ev.text, ev.who); if (ev.kind === 'step' && !$('#stepList').hidden) loadSteps(); } catch (_) {} };
+  setInterval(refresh, 3000);
+}
+
+addEventListener('resize', () => { clearTimeout(st.rt); st.rt = setTimeout(render, 120); });
+// Phones only for now: an old saved Mac or Windows tab falls back to iPhone.
+try { const t = localStorage.getItem('lab.tab'); if (['web', 'ios', 'android', 'both'].includes(t)) st.plat = t; st.savedTab = !!t; } catch (_) {}
+document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.p === st.plat)));
+
+(async () => {
+  let live = false;
+  if (location.protocol.startsWith('http')) {
+    // Served by the lab helper: always live, even if it is slow to answer (a busy Mac, a restart).
+    // Only the public website, which has no /api/status, shows the demo.
+    for (let i = 0; i < 20 && !live; i++) {
+      try {
+        const ctl = new AbortController(); setTimeout(() => ctl.abort(), 5000);
+        const r = await fetch('/api/status', {signal:ctl.signal});
+        // Any answer that is not the lab (404, another site's API, HTML) means: no lab here, show the demo.
+        live = r.ok && (await r.json().catch(() => ({}))).lab === true;
+        break;
+      } catch (_) { /* no answer yet: the lab is restarting or slow, try again */ }
+      if (!live) await new Promise(res => setTimeout(res, 1000));
+    }
+  }
+  if (live) { await goLive(); return; }
+  // The public demo opens on the website: watch an AI build one step by step.
+  if (!st.savedTab) { st.plat = 'web'; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.p === 'web'))); }
+  render(); startPlan(st.plat); syncPause();
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "name": "device-lab",
+  "productName": "Device Lab",
+  "version": "0.1.0",
+  "description": "Watch your AI build your app live on every iPhone, Android phone and your Mac at once.",
+  "type": "module",
+  "main": "main.mjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac --arm64"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.example.devicelab",
+    "productName": "Device Lab",
+    "files": [
+      "main.mjs",
+      "preload.cjs",
+      "checks.mjs",
+      "connect.mjs",
+      "setup.html",
+      "config.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../helper",
+        "to": "helper"
+      },
+      {
+        "from": "../web",
+        "to": "web"
+      },
+      {
+        "from": "../skills",
+        "to": "skills"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": true,
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "Device lab clicks inside your Mac app so you and your AI can test it."
+      }
+    },
+    "dmg": {
+      "title": "Device Lab"
+    }
+  },
+  "license": "SEE LICENSE IN ../LICENSE.md",
+  "author": "UNYFO, Inc."
+}

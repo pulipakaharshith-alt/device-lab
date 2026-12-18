@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "installCommand": "true",
+  "buildCommand": "mkdir -p out/devicelab && cp helper/ui/index.html out/devicelab/index.html && cp web/watch.html out/devicelab/watch.html && cp helper/ui/inject.js out/devicelab/inject.js",
+  "outputDirectory": "out",
+  "cleanUrls": true,
+  "redirects": [{ "source": "/", "destination": "/devicelab" }],
+  "headers": [{ "source": "/devicelab/watch", "headers": [{ "key": "Cache-Control", "value": "no-store" }, { "key": "Referrer-Policy", "value": "no-referrer" }] }]
+}

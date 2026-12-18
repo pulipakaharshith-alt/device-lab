@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Device lab phone link</title>
+<style>
+body{margin:0;background:#070810;color:#fff;font:15px/1.5 system-ui,sans-serif;padding:16px}
+canvas{max-width:100%;background:#000;border-radius:8px;display:block;margin-top:12px}
+#st{color:#8dc9fa}
+</style>
+</head>
+<body>
+<b>Device lab phone link</b> · <span id="st">Starting…</span>
+<canvas id="cv" width="1080" height="1080"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+// Runs on the Mac (hidden window of the Device lab app). Draws the device screens into one canvas, sends it to
+// the phone as WebRTC video, and turns the phone's taps and messages into calls to the local helper.
+const P = new URLSearchParams(location.hash.slice(1));
+const SECRET = P.get('secret') || '';
+const DRIVE = P.get('drive') || ''; // only phones that prove they have this key may tap, pause or message the AI
+const CFG = { url: P.get('url') || '', key: P.get('key') || '', local: P.get('local') === '1', turn: P.get('turn') ? JSON.parse(P.get('turn')) : null };
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const st = t => { document.getElementById('st').textContent = t; };
+
+const state = { tab: 'ios', devices: [], status: null, rects: [], imgs: new Map(), events: [] };
+let pc = null, dc = null, phoneId = null, sig = null, canDrive = false, nonce = '';
+
+async function hmac(key, msg) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)))].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function sha(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function connectSignal(onMsg) {
+  const room = 'lab-' + (await sha(SECRET)).slice(0, 32);
+  if (CFG.local) {
+    const bc = new BroadcastChannel(room);
+    bc.onmessage = e => onMsg(e.data);
+    return { send: m => bc.postMessage(m) };
+  }
+  const sb = supabase.createClient(CFG.url, CFG.key);
+  const ch = sb.channel(room, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: 'sig' }, ({ payload }) => onMsg(payload));
+  await new Promise((ok, bad) => ch.subscribe(s => { if (s === 'SUBSCRIBED') ok(); else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') bad(new Error('Signal ' + s)); }));
+  return { send: m => ch.send({ type: 'broadcast', event: 'sig', payload: m }) };
+}
+
+/* ---------- helper API ---------- */
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  return r.ok ? r.json() : null;
+}
+async function refresh() {
+  const s = await api('/api/status').catch(() => null);
+  if (!s) return;
+  state.status = s;
+  state.devices = s.devices;
+  layout();
+  send({ t: 'status', paused: s.paused, agent: s.agent, project: s.projectName, tabs: ['ios', 'android', 'mac'].map(p => ({ p, n: s.devices.filter(d => d.platform === p).length })) });
+}
+
+/* ---------- canvas wall ---------- */
+function layout() {
+  const list = state.devices.filter(d => d.platform === state.tab && d.booted);
+  const W = 1080, pad = 24, label = 40;
+  const cols = list.length >= 4 ? 2 : Math.max(1, list.length);
+  const cellW = (W - pad * (cols + 1)) / cols;
+  const rects = [];
+  let y = pad;
+  for (let r = 0; r * cols < list.length; r++) {
+    const row = list.slice(r * cols, r * cols + cols);
+    const cellH = Math.min(Math.max(...row.map(d => cellW * d.h / d.w)), 900);
+    row.forEach((d, i) => {
+      const s = Math.min(cellW / d.w, cellH / d.h);
+      const w = d.w * s, h = d.h * s;
+      rects.push({ id: d.id, name: d.name, x: pad + i * (cellW + pad) + (cellW - w) / 2, y: y + (cellH - h) / 2, w, h, ly: y + cellH + 28 });
+    });
+    y += cellH + label + pad;
+  }
+  const H = Math.max(240, Math.round(y / 2) * 2);
+  const sig2 = JSON.stringify(rects.map(r => [r.id, Math.round(r.x), Math.round(r.y), Math.round(r.w)])) + H;
+  if (cv.height !== H) cv.height = H;
+  if (sig2 !== state.sig) {
+    state.sig = sig2;
+    state.rects = rects;
+    for (const r of rects) if (!state.imgs.has(r.id)) startImg(r.id);
+    send({ t: 'layout', tab: state.tab, w: cv.width, h: cv.height, rects: rects.map(r => ({ id: r.id, name: r.name, x: r.x / cv.width, y: r.y / cv.height, w: r.w / cv.width, h: r.h / cv.height })) });
+  }
+}
+function startImg(id) {
+  const img = new Image();
+  state.imgs.set(id, img);
+  const load = () => { if (state.imgs.get(id) !== img) return; img.src = '/screen/' + encodeURIComponent(id) + '?t=' + Date.now(); };
+  img.onload = () => setTimeout(load, 800);
+  img.onerror = () => setTimeout(load, 2500);
+  load();
+}
+function draw() {
+  ctx.fillStyle = '#070810';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!state.rects.length) {
+    ctx.fillStyle = '#8dc9fa'; ctx.font = '600 34px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('No ' + ({ ios: 'iPhone', android: 'Android', mac: 'Mac' }[state.tab]) + ' screens running', cv.width / 2, cv.height / 2);
+    return;
+  }
+  ctx.textAlign = 'center'; ctx.font = '600 24px system-ui';
+  for (const r of state.rects) {
+    const img = state.imgs.get(r.id);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12);
+    if (img && img.complete && img.naturalWidth) ctx.drawImage(img, r.x, r.y, r.w, r.h);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(r.name, r.x + r.w / 2, r.ly);
+  }
+}
+setInterval(draw, 100);
+
+/* ---------- phone link ---------- */
+function send(m) { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(m)); }
+function hit(x, y) {
+  const px = x * cv.width, py = y * cv.height;
+  const r = state.rects.find(r => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h);
+  return r ? { id: r.id, nx: (px - r.x) / r.w, ny: (py - r.y) / r.h } : null;
+}
+async function onCtl(m) {
+  if (m.t === 'tab') { state.tab = m.p; state.sig = null; layout(); return; }
+  if (m.t === 'auth') {
+    canDrive = !!DRIVE && !!nonce && m.mac === await hmac(DRIVE, nonce);
+    nonce = '';
+    send({ t: 'role', drive: canDrive });
+    return;
+  }
+  // A Watch link only sees: everything else needs the Drive key.
+  if (!canDrive) { send({ t: 'role', drive: false }); return; }
+  if (m.t === 'pause') { await api('/api/pause', { paused: !!m.paused }); refresh(); return; }
+  if (m.t === 'steer') { await api('/api/steer', { text: m.text }); return; }
+  const h = hit(m.x, m.y);
+  if (!h) return;
+  if (m.t === 'tap') await api('/api/tap', h);
+  if (m.t === 'inspect') { const r = await api('/api/inspect', h); send({ t: 'element', ref: m.ref, element: r && r.element, device: state.rects.find(x => x.id === h.id).name }); }
+  if (m.t === 'edit') await api('/api/feedback', Object.assign({}, h, { element: m.element || null, text: m.text }));
+}
+
+async function onSignal(m) {
+  if (!m || m.from !== 'phone') return;
+  if (m.type === 'hello') {
+    if (pc && phoneId === m.id && ['connected', 'connecting'].includes(pc.connectionState)) return;
+    phoneId = m.id;
+    if (pc) pc.close();
+    const ice = [{ urls: 'stun:stun.l.google.com:19302' }];
+    if (CFG.turn) ice.push(CFG.turn);
+    pc = new RTCPeerConnection({ iceServers: ice });
+    const stream = cv.captureStream(10);
+    stream.getTracks().forEach(t => {
+      t.contentHint = 'detail'; // keep text sharp rather than smooth motion
+      const sender = pc.addTrack(t, stream);
+      const prm = sender.getParameters();
+      prm.degradationPreference = 'maintain-resolution';
+      if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
+      prm.encodings[0].maxBitrate = 2500000;
+      sender.setParameters(prm).catch(() => {});
+    });
+    dc = pc.createDataChannel('ctl');
+    canDrive = false;
+    dc.onopen = () => { nonce = crypto.randomUUID(); send({ t: 'challenge', nonce }); st('Phone connected'); state.sig = null; refresh(); state.events.slice(-30).forEach(ev => send({ t: 'event', ev })); };
+    dc.onmessage = e => { try { onCtl(JSON.parse(e.data)); } catch (_) {} };
+    pc.onicecandidate = e => { if (e.candidate) sig.send({ from: 'mac', to: phoneId, type: 'ice', c: e.candidate.toJSON() }); };
+    pc.onconnectionstatechange = () => { st('Phone: ' + pc.connectionState); };
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    sig.send({ from: 'mac', to: phoneId, type: 'offer', sdp: pc.localDescription.toJSON() });
+  } else if (m.id === phoneId && pc) {
+    if (m.type === 'answer') await pc.setRemoteDescription(m.sdp);
+    if (m.type === 'ice' && m.c) await pc.addIceCandidate(m.c).catch(() => {});
+  }
+}
+
+(async () => {
+  if (!SECRET) { st('No pairing secret'); return; }
+  try { sig = await connectSignal(onSignal); }
+  catch (e) { st('Could not reach the signal server: ' + e.message); return; }
+  st('Waiting for your phone');
+  const es = new EventSource('/api/events');
+  es.onmessage = e => { try { const ev = JSON.parse(e.data); state.events.push(ev); if (state.events.length > 60) state.events.shift(); send({ t: 'event', ev }); } catch (_) {} };
+  await refresh();
+  setInterval(refresh, 2500);
+})();
+}
+</script>
+</body>
+</html>
