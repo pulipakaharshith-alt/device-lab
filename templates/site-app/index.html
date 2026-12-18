@@ -1,0 +1,318 @@
+<!-- Device lab template: Tidepool (mobile app launch page). Edit: app name "Tidepool", headline, the app screen inside .phone, store button links, feature rows, reviews, screenshot cards, colours and fonts in :root. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidepool | A calmer day in five minutes</title>
+<meta name="description" content="Tidepool is a mobile app for short daily check-ins, breathing breaks and gentle habits. Download it free for iPhone and Android.">
+<style>
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --bg:#ffffff; --soft:#f1f7f6; --ink:#0b1f24; --text:#1f2f33; --muted:#5b6472; --line:#dde7e6;
+  --accent:#0d6e6e; --accent-ink:#ffffff; --accent-2:#ff8a65; --mint:#a7f3d0;
+  --deep:#062c2c; --deep-text:#e7fbf6; --deep-muted:#a7f3d0;
+  --radius:24px; --max:1140px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--text);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{color:var(--ink);line-height:1.1;letter-spacing:-.025em;margin:0 0 .5em}
+h1{font-size:clamp(2.5rem,5.8vw,4.4rem);letter-spacing:-.04em}
+h2{font-size:clamp(1.9rem,3.8vw,2.8rem)}
+h3{font-size:1.25rem}
+p{margin:0 0 1em}
+a{color:var(--accent)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px}
+.tag{display:inline-flex;align-items:center;gap:8px;background:var(--soft);color:var(--accent);font-weight:600;font-size:.85rem;padding:8px 14px;border-radius:999px;margin-bottom:18px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-2)}
+
+/* header */
+header.site{position:absolute;top:0;left:0;right:0;z-index:10}
+.nav{display:flex;justify-content:space-between;align-items:center;height:76px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}
+.app-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(160deg,#18a2a0,var(--accent) 60%,#06494a);position:relative;overflow:hidden}
+.app-icon::before{content:"";position:absolute;left:-6px;right:-6px;bottom:6px;height:14px;border-radius:50%;border-top:3px solid var(--mint)}
+.app-icon::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--accent-2);top:8px;right:8px}
+.nav-links{display:flex;gap:8px;list-style:none;margin:0;padding:0;align-items:center}
+.nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:var(--text);text-decoration:none;font-weight:500;border-radius:999px}
+.nav-links a:hover{background:var(--soft)}
+.nav-links .get{background:var(--ink);color:#fff}
+.nav-links .get:hover{background:var(--accent)}
+
+/* hero */
+.hero{padding:140px 0 80px;background:radial-gradient(800px 500px at 80% 20%,#d7f5ee,transparent 70%),radial-gradient(500px 400px at 10% 90%,#ffe7dd,transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.lead{font-size:1.2rem;color:var(--muted);max-width:32ch}
+.stores{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 18px}
+.store{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:8px 20px 8px 16px;border-radius:14px;background:var(--ink);color:#fff;text-decoration:none;transition:transform .15s}
+.store:hover{transform:translateY(-2px)}
+.store svg{width:26px;height:26px;flex:none}
+.store small{display:block;font-size:.7rem;opacity:.85;line-height:1.1}
+.store strong{display:block;font-size:1.05rem;line-height:1.2}
+.store.alt{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.rating{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.95rem}
+.stars{color:#b45309;letter-spacing:2px}
+
+/* phone */
+.phone-stage{position:relative;display:flex;justify-content:center;padding:20px 0}
+.blob{position:absolute;width:88%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 120deg,var(--mint),#7dd3c8,#ffd0bf,var(--mint));filter:blur(2px);opacity:.75;top:50%;left:50%;transform:translate(-50%,-50%)}
+.phone{text-align:left;position:relative;width:290px;height:590px;border-radius:46px;background:#0b0f10;padding:12px;box-shadow:0 50px 90px -30px rgba(6,44,44,.55),inset 0 0 0 2px #2a3335}
+.screen{width:100%;height:100%;border-radius:36px;background:linear-gradient(180deg,#f3fbf9,#ffffff 50%);overflow:hidden;display:flex;flex-direction:column;padding:16px 18px;gap:12px;position:relative}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:24px;border-radius:14px;background:#0b0f10}
+.status{display:flex;justify-content:space-between;font-size:.7rem;font-weight:700;color:var(--ink);padding:0 6px;height:22px;align-items:center}
+.scr-hi{margin-top:6px}
+.scr-hi small{color:var(--muted);font-size:.75rem}
+.scr-hi b{display:block;font-size:1.3rem;color:var(--ink);letter-spacing:-.02em}
+.ring-card{background:var(--deep);border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center;color:var(--deep-text)}
+.ring{width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--mint) 0 72%,rgba(255,255,255,.15) 72%);display:grid;place-items:center;flex:none}
+.ring span{width:56px;height:56px;border-radius:50%;background:var(--deep);display:grid;place-items:center;font-weight:800;font-size:.95rem}
+.ring-card small{color:var(--deep-muted);font-size:.72rem;display:block}
+.ring-card strong{font-size:.95rem}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini div{border-radius:18px;padding:12px;font-size:.75rem;font-weight:600;color:var(--ink);min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.mini div:first-child{background:#ffe7dd}
+.mini div:last-child{background:#dff3ee}
+.mini b{font-size:1.2rem}
+.task{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.78rem;color:var(--text)}
+.task i{width:18px;height:18px;border-radius:50%;border:2px solid var(--accent);flex:none}
+.task.done i{background:var(--accent);box-shadow:inset 0 0 0 3px #fff}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.tabbar{margin-top:auto;display:flex;justify-content:space-around;padding:10px 0 4px;border-top:1px solid var(--line)}
+.tabbar i{width:22px;height:22px;border-radius:7px;background:#cfdedc}
+.tabbar i:first-child{background:var(--accent)}
+
+/* features */
+section.block{padding:96px 0}
+.center{text-align:center;max-width:620px;margin:0 auto 56px}
+.center p{color:var(--muted);font-size:1.1rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;margin-bottom:88px}
+.row:last-child{margin-bottom:0}
+.row.flip .art{order:2}
+.row p{color:var(--muted);font-size:1.08rem}
+.row ul{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;gap:10px}
+.row li{padding-left:30px;position:relative}
+.row li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:var(--soft);box-shadow:inset 0 0 0 5px var(--accent)}
+.art{border-radius:32px;min-height:360px;position:relative;overflow:hidden;display:grid;place-items:center}
+.art-1{background:linear-gradient(150deg,#dff3ee,#a7f3d0)}
+.art-2{background:linear-gradient(150deg,#ffe7dd,#ffc2ab)}
+.art-3{background:linear-gradient(150deg,#e3ecff,#c3d4fb)}
+.card-float{background:#fff;border-radius:22px;padding:20px;box-shadow:0 24px 50px -24px rgba(6,44,44,.45);width:min(78%,320px)}
+.card-float small{color:var(--muted);font-size:.8rem}
+.card-float b{display:block;font-size:1.15rem;color:var(--ink);margin-bottom:12px}
+.breath{width:150px;height:150px;border-radius:50%;margin:8px auto 0;background:radial-gradient(circle,#ff8a65 0 30%,#ffb39b 31% 55%,#ffd9cc 56% 75%,transparent 76%);animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(.82)}}
+@media (prefers-reduced-motion:reduce){.breath{animation:none}}
+.bars{display:flex;gap:8px;align-items:flex-end;height:110px}
+.bars span{flex:1;border-radius:8px 8px 3px 3px;background:var(--accent)}
+.bars span:nth-child(odd){background:#5aa9a5}
+.week{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:6px}
+.chat{display:flex;flex-direction:column;gap:8px}
+.chat p{margin:0;padding:10px 14px;border-radius:18px;font-size:.9rem;max-width:85%}
+.chat .me{background:#3a5bd9;color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.chat .them{background:#eef2fb;color:var(--ink);border-bottom-left-radius:6px}
+
+/* reviews */
+.soft{background:var(--soft)}
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.review{background:#fff;border-radius:var(--radius);padding:28px;border:1px solid var(--line);margin:0}
+.review blockquote{margin:12px 0 20px;font-size:1.05rem;color:var(--text)}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:50%;flex:none}
+.who b{display:block;color:var(--ink)}
+.who span{color:var(--muted);font-size:.88rem}
+
+/* shots */
+.shots{display:flex;gap:20px;overflow-x:auto;padding:8px 24px 24px;scroll-snap-type:x mandatory;max-width:var(--max);margin:0 auto}
+.shot{flex:0 0 200px;height:400px;border-radius:30px;background:#0b0f10;padding:8px;scroll-snap-align:start}
+.shot div{height:100%;border-radius:24px;padding:18px 14px;display:flex;flex-direction:column;gap:10px}
+.shot b{font-size:.95rem;color:var(--ink)}
+.shot i{display:block;border-radius:12px;background:rgba(255,255,255,.75)}
+.sa{background:linear-gradient(180deg,#dff3ee,#fff)}
+.sb{background:linear-gradient(180deg,#ffe7dd,#fff)}
+.sc{background:linear-gradient(180deg,#e3ecff,#fff)}
+.sd{background:linear-gradient(180deg,#fff4cf,#fff)}
+.se{background:linear-gradient(180deg,#f0e4ff,#fff)}
+.shot .circle{width:110px;height:110px;border-radius:50%;margin:10px auto;background:conic-gradient(var(--accent) 0 64%,#cfe6e2 64%)}
+.hint{text-align:center;color:var(--muted);font-size:.9rem}
+
+/* download */
+.download{background:var(--deep);color:var(--deep-text);border-radius:36px;padding:72px 48px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;position:relative;overflow:hidden}
+.download::after{content:"";position:absolute;right:-80px;bottom:-120px;width:360px;height:360px;border-radius:50%;border:40px solid rgba(167,243,208,.12)}
+.download h2{color:#fff}
+.download p{color:var(--deep-muted);font-size:1.1rem}
+.download .store{background:#fff;color:var(--ink)}
+.download .store.alt{background:transparent;color:#fff;border-color:#fff}
+.qr{justify-self:center;width:180px;height:180px;background:#fff;border-radius:20px;padding:16px;position:relative;z-index:1;margin:0 auto}
+.qr svg{width:100%;height:100%}
+.qr-cap{text-align:center;color:var(--deep-muted);font-size:.9rem;margin-top:12px}
+
+footer{padding:48px 0;color:var(--muted);font-size:.92rem}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+footer ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--muted);text-decoration:none}
+
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;text-align:center}
+  .lead{margin-left:auto;margin-right:auto}
+  .stores,.rating{justify-content:center}
+  .row{grid-template-columns:1fr;gap:32px;margin-bottom:64px}
+  .row.flip .art{order:0}
+  .reviews{grid-template-columns:1fr}
+  .download{grid-template-columns:1fr;text-align:center;padding:56px 28px}
+  .download .stores{justify-content:center}
+}
+@media (max-width:640px){
+  .nav-links li:not(:last-child){display:none}
+  .wrap{padding:0 20px}
+  .hero{padding:110px 0 56px}
+  section.block{padding:64px 0}
+  .phone{width:272px;height:560px;border-radius:42px}
+  .screen{padding:14px 14px;gap:10px}
+  .task.t3{display:none}
+  .ring-card{padding:12px}
+  .art{min-height:300px;border-radius:26px}
+  .store{flex:1 1 100%;max-width:280px;justify-content:center}
+  .stores{flex-direction:column;align-items:center}
+  .download .stores{align-items:center}
+  .download{border-radius:26px}
+  .shots{padding:8px 20px 24px}
+}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="app-icon" aria-hidden="true"></span>Tidepool</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#screens">Screens</a></li>
+        <li><a class="get" href="#download">Get the app</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="tag">New: evening wind-down</span>
+        <h1>A calmer day in five minutes.</h1>
+        <p class="lead">Tidepool helps you check in, breathe and build small habits that stick. No pressure, no streak guilt.</p>
+        <div class="stores">
+          <a class="store" href="#download">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span><small>Download on</small><strong>iPhone</strong></span>
+          </a>
+          <a class="store alt" href="#download">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 8-14 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            <span><small>Get it on</small><strong>Android</strong></span>
+          </a>
+        </div>
+        <p class="rating"><span class="stars" aria-hidden="true">★★★★★</span> 4.8 from 12,000+ ratings</p>
+      </div>
+      <div class="phone-stage">
+        <div class="blob" aria-hidden="true"></div>
+        <div class="phone" role="img" aria-label="Tidepool app home screen showing a daily calm score of 72 and today's habits">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+            <div class="scr-hi"><small>Good morning, Ana</small><b>How are you today?</b></div>
+            <div class="ring-card"><div class="ring"><span>72</span></div><div><small>Calm score</small><strong>Steadier than last week</strong></div></div>
+            <div class="mini"><div>Breathe<b>3 min</b></div><div>Sleep<b>7h 40m</b></div></div>
+            <div class="task done"><i></i><span>Drink a glass of water</span></div>
+            <div class="task"><i></i><span>Two minute stretch</span></div>
+            <div class="task t3"><i></i><span>Write one good thing</span></div>
+            <div class="tabbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="center"><h2>Small steps. Real change.</h2><p>Three simple tools, designed to fit into the busiest day.</p></div>
+
+      <div class="row">
+        <div class="art art-2" aria-hidden="true"><div class="card-float"><small>Breathing break</small><b>Follow the circle</b><div class="breath"></div></div></div>
+        <div>
+          <h3 style="font-size:clamp(1.5rem,2.6vw,2rem)">Breathe when it gets loud</h3>
+          <p>Guided breathing in one tap. Pick one, three or five minutes and let the circle lead.</p>
+          <ul><li>Works offline</li><li>Gentle haptic cues</li><li>Silent mode for meetings</li></ul>
+        </div>
+      </div>
+
+      <div class="row flip">
+        <div class="art art-1" aria-hidden="true"><div class="card-float"><small>This week</small><b>Calm score up 14%</b><div class="bars"><span style="height:40%"></span><span style="height:55%"></span><span style="height:48%"></span><span style="height:70%"></span><span style="height:62%"></span><span style="height:85%"></span><span style="height:78%"></span></div><div class="week"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div></div>
+        <div>
+          <h3 style="font-size:clamp(1.5rem,2.6vw,2rem)">See your patterns</h3>
+          <p>A quick daily check-in turns into clear trends. Learn what lifts you up and what drains you.</p>
+          <ul><li>Mood, sleep and energy in one view</li><li>Private by default</li><li>Export any time</li></ul>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="art art-3" aria-hidden="true"><div class="card-float"><small>Gentle nudges</small><b>Your evening wind-down</b><div class="chat"><p class="them">Time to put the phone down soon?</p><p class="me">Ten more minutes</p><p class="them">Deal. I will dim the screen for you.</p></div></div></div>
+        <div>
+          <h3 style="font-size:clamp(1.5rem,2.6vw,2rem)">Habits without guilt</h3>
+          <p>Missed a day? No broken streaks. Tidepool adapts to your week and cheers small wins.</p>
+          <ul><li>Smart, kind reminders</li><li>Pick from 60+ tiny habits</li><li>Share goals with a friend</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block soft" id="reviews">
+    <div class="wrap">
+      <div class="center"><h2>Loved by early risers and night owls.</h2></div>
+      <div class="reviews">
+        <figure class="review"><span class="stars" aria-label="5 out of 5 stars">★★★★★</span><blockquote>The breathing circle is the only thing that gets me through Monday stand-ups.</blockquote><figcaption class="who"><span class="av" style="background:linear-gradient(135deg,#ffb39b,#ff8a65)" aria-hidden="true"></span><span><b>Priya N.</b><span>Product designer</span></span></figcaption></figure>
+        <figure class="review"><span class="stars" aria-label="5 out of 5 stars">★★★★★</span><blockquote>No guilt when I skip a day. That alone made me stick with it for six months.</blockquote><figcaption class="who"><span class="av" style="background:linear-gradient(135deg,#a7f3d0,#0d6e6e)" aria-hidden="true"></span><span><b>Marcus L.</b><span>Nurse, night shifts</span></span></figcaption></figure>
+        <figure class="review"><span class="stars" aria-label="4 out of 5 stars">★★★★☆</span><blockquote>Simple, pretty and private. I finally understand why my Sundays feel heavy.</blockquote><figcaption class="who"><span class="av" style="background:linear-gradient(135deg,#c3d4fb,#3a5bd9)" aria-hidden="true"></span><span><b>Jo T.</b><span>Teacher</span></span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="screens">
+    <div class="wrap center" style="margin-bottom:32px"><h2>Take a look inside.</h2></div>
+    <div class="shots" tabindex="0" aria-label="App screenshots, scroll sideways">
+      <div class="shot"><div class="sa"><b>Today</b><i style="height:60px"></i><i style="height:40px"></i><i style="height:40px"></i><i style="height:90px"></i></div></div>
+      <div class="shot"><div class="sb"><b>Breathe</b><div class="circle" style="background:radial-gradient(circle,#ff8a65 0 35%,#ffd9cc 36% 70%,transparent 71%)"></div><i style="height:44px"></i></div></div>
+      <div class="shot"><div class="sc"><b>Trends</b><div class="circle"></div><i style="height:50px"></i><i style="height:50px"></i></div></div>
+      <div class="shot"><div class="sd"><b>Habits</b><i style="height:44px"></i><i style="height:44px"></i><i style="height:44px"></i><i style="height:44px"></i></div></div>
+      <div class="shot"><div class="se"><b>Wind-down</b><i style="height:120px"></i><i style="height:44px"></i></div></div>
+    </div>
+    <p class="hint">Scroll sideways to see more</p>
+  </section>
+
+  <section class="block" id="download" style="padding-top:0">
+    <div class="wrap">
+      <div class="download">
+        <div>
+          <h2>Start your first calm minute today.</h2>
+          <p>Free to download. Tidepool Plus is optional and costs less than a coffee a month.</p>
+          <div class="stores">
+            <a class="store" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><small>Download on</small><strong>iPhone</strong></span></a>
+            <a class="store alt" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 8-14 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><small>Get it on</small><strong>Android</strong></span></a>
+          </div>
+        </div>
+        <div><div class="qr" role="img" aria-label="QR code placeholder"><svg viewBox="0 0 21 21" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM0 9h1v1h-1zM9 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM9 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM11 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM20 20h1v1h-1z" fill="#062c2c"/><rect x="0" y="0" width="7" height="7" fill="#062c2c"/><rect x="1" y="1" width="5" height="5" fill="#fff"/><rect x="2" y="2" width="3" height="3" fill="#062c2c"/><rect x="14" y="0" width="7" height="7" fill="#062c2c"/><rect x="15" y="1" width="5" height="5" fill="#fff"/><rect x="16" y="2" width="3" height="3" fill="#062c2c"/><rect x="0" y="14" width="7" height="7" fill="#062c2c"/><rect x="1" y="15" width="5" height="5" fill="#fff"/><rect x="2" y="16" width="3" height="3" fill="#062c2c"/></svg></div><p class="qr-cap">Scan to download</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top"><span class="app-icon" aria-hidden="true"></span>Tidepool</a>
+    <ul><li><a href="#top">Privacy</a></li><li><a href="#top">Terms</a></li><li><a href="#top">Support</a></li><li><a href="#top">Press kit</a></li></ul>
+    <span>© 2026 Tidepool Labs</span>
+  </div>
+</footer>
+</body>
+</html>

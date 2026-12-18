@@ -15,7 +15,7 @@ const INSTRUCTIONS = `Device lab shows the user your website or app live while y
 1. Call get_context first. It has the project BRIEF (why the app exists, for whom, what problem it solves), the project MEMORY (decisions, ideas, feedback, research and test results from the user and every earlier AI) and handoff notes. Build, advise and test with that purpose in mind. If there is no brief, ask the user and write one with update_brief.
 1b. Whenever something worth keeping comes up (a decision and its reason, an idea, user feedback, research about the users or market, a test result), call remember. Keep entries short; the next AI reads them.
 1c. DESIGN: before you build or change any screen, read the Apple design skill at ${DESIGN}/SKILL.md (for websites also ${DESIGN}/references/web-build.md, ${DESIGN}/references/tokens.md and ${DESIGN}/assets/apple-style.css.md) and follow it: Apple's 8 design principles, text contrast of at least 4.5:1, touch targets of at least 44x44, the system font stack, light and dark mode, one or two prominent buttons per view, glass only on floating controls. Check colours with: node ${DESIGN}/contrast.mjs --fg "#ffffff" --bg "#2f6ae0". Keep the brand colours from the brief.
-2w. WEBSITES: call start_website once (it runs the dev server; the wall shows it live and hot-reloads on every save). After each change call website_screenshot with view "all" and fix what looks wrong at any width; call website_logs when something breaks (it has page errors and dev server output). open_website_on_phones shows it in Safari and Chrome on the phones.
+2w. WEBSITES: for a new site, offer the templates (list_templates, use_template) when one fits what the user wants; otherwise build from scratch. Call start_website once (it runs the dev server; the wall shows it live and hot-reloads on every save). After each change call website_screenshot with view "all" and fix what looks wrong at any width; call website_logs when something breaks (it has page errors and dev server output). open_website_on_phones shows it in Safari and Chrome on the phones.
 2. APPS: after each change: build_and_run (or install_and_launch / open_url for a dev server), then screenshot the platform and fix what looks wrong on ANY device size.
 3. The user watches the screens. Their messages and the elements they click arrive appended to tool results under "From the user"; do those first.
 4. If a tool says you are paused, stop and call wait_for_user.
@@ -27,6 +27,8 @@ const TOOLS = [
   { name: 'save_note', description: 'Save a handoff note (what you did, what is left, decisions) so any other AI can continue with the same context.', inputSchema: { type: 'object', properties: { note: { type: 'string' } }, required: ['note'] } },
   { name: 'remember', description: 'Add to the project memory that every AI reads: a decision (with its reason), an idea, user feedback, research about users or the market, or a test result. One short entry per call.', inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: ['decision', 'idea', 'feedback', 'research', 'test'] }, text: { type: 'string' } }, required: ['kind', 'text'] } },
   { name: 'update_brief', description: 'Replace the project brief: what the app is, who it is for, the problem it solves, goals, style, and what it is NOT. Keep it under about 300 words. Read the current brief in get_context first and keep what is still true.', inputSchema: { type: 'object', properties: { brief: { type: 'string' } }, required: ['brief'] } },
+  { name: 'list_templates', description: 'List the website templates that ship with Device lab: 5 portfolios and 5 websites (software product, café or shop, app launch, studio, event). Each is one self-contained, responsive index.html with fictional content, ready to customise.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'use_template', description: 'Start the website from a template (an id from list_templates): copies its index.html into the project, saves a step and starts the website on the wall. For a new or empty project. Then make it the user\'s own: their name, words, colours (CSS variables in :root) and sections.', inputSchema: { type: 'object', properties: { id: { type: 'string' }, replace: { type: 'boolean', description: 'Replace an existing plain index.html (never a framework project).' } }, required: ['id'] } },
   { name: 'start_website', description: 'Start the website (runs its dev server, e.g. npm run dev, or serves a plain HTML folder) and show it live on the wall at desktop, tablet and phone sizes. Edits hot-reload. Safe to call again: returns the running site.', inputSchema: { type: 'object', properties: {} } },
   { name: 'website_screenshot', description: 'See the website. view: desktop (1440 wide), tablet (834), phone (390) or all (the three at once, best after each change). path: the page, e.g. /pricing.', inputSchema: { type: 'object', properties: { view: { type: 'string', enum: ['all', 'desktop', 'tablet', 'phone'] }, path: { type: 'string' } } } },
   { name: 'website_logs', description: 'Errors from the page (console.error, crashes) and the last lines of the dev server output.', inputSchema: { type: 'object', properties: {} } },
@@ -80,6 +82,11 @@ export function createMcp(lab) {
       case 'build_and_run': return lab.buildAndRun(a.platform).then(r => (r.ok ? ok(text(r.text)) : fail(r.text)));
       case 'install_and_launch': return lab.installAndLaunch(a.platform, a.path, a.app_id).then(t => ok(text(t)));
       case 'open_url': return lab.openUrl(a.platform, a.url).then(t => ok(text(t)));
+      case 'list_templates': return ok(text(lab.listTemplates().map(t => `${t.id}: ${t.name} (${t.kind}, for ${t.for}). ${t.about}`).join('\n') || 'No templates found.'));
+      case 'use_template': {
+        const r = await lab.startFromTemplate(a.id, !!a.replace, lab.state.agent || 'AI');
+        return ok(text(`Started from the ${r.template.name} template; the website is live on the wall. Read index.html (the comment at the top says what to replace), then make it the user's own and call website_screenshot with view "all".`));
+      }
       case 'start_website': {
         const w = await lab.web.start();
         return ok(text(`Website running (${w.framework || 'site'}). The user sees it live on the wall at desktop, tablet and phone sizes. Dev server: ${w.target}. Now call website_screenshot with view "all".`));
@@ -185,6 +192,8 @@ function describe(name, a) {
     case 'update_brief': return 'Updated the project brief';
     case 'save_note': return `Saved a handoff note: ${String(a.note).slice(0, 140)}`;
     case 'start_website': return 'Starting the website';
+    case 'use_template': return 'Starting from a template';
+    case 'list_templates': return 'Looking at the templates';
     case 'website_screenshot': return `Looking at the website${a.view && a.view !== 'all' ? ` (${a.view})` : ' at every width'}${a.path && a.path !== '/' ? ` · ${a.path}` : ''}`;
     case 'website_logs': return 'Reading website errors and logs';
     case 'open_website_on_phones': return `Opening the website on ${a.platform === 'ios' ? 'the iPhone' : 'the Android phone'}`;

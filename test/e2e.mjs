@@ -216,7 +216,7 @@ await check('MCP: connect and list every tool', async () => {
   mcpSid = null;
   await mcp(P, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '1' } });
   const { tools } = await mcp(P, 'tools/list');
-  const want = ['get_context', 'save_note', 'remember', 'update_brief', 'start_website', 'website_screenshot', 'website_logs', 'open_website_on_phones', 'lab_status', 'boot_devices', 'screenshot', 'tap', 'type_text', 'logs', 'wait_for_user', 'git_push'];
+  const want = ['get_context', 'save_note', 'remember', 'update_brief', 'start_website', 'website_screenshot', 'website_logs', 'open_website_on_phones', 'lab_status', 'boot_devices', 'screenshot', 'tap', 'type_text', 'logs', 'wait_for_user', 'git_push', 'list_templates', 'use_template'];
   const missing = want.filter(n => !tools.some(t => t.name === n));
   ok(!missing.length, `missing tools: ${missing.join(', ')}`);
 });
@@ -261,6 +261,46 @@ await check('Empty project: wall shows ideas, one click fills the message box', 
   ok(/^Build a landing page/.test(await p2.locator('#steer').inputValue()), 'idea did not fill the message box');
   ok(!errs.length, errs.join(' | '));
   await p2.close();
+});
+await check('Templates: the gallery lists 5 portfolios and 5 websites, each page loads cleanly', async () => {
+  const r = await api(E, '/api/templates');
+  ok(r.templates.filter(t => t.kind === 'portfolio').length >= 5 && r.templates.filter(t => t.kind === 'website').length >= 5, `templates: ${r.templates.map(t => t.id).join(', ')}`);
+  const p4 = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  for (const t of r.templates) {
+    const errs = []; p4.removeAllListeners('pageerror'); p4.on('pageerror', e => errs.push(e.message));
+    const outside = []; p4.removeAllListeners('request'); p4.on('request', q => { if (!q.url().startsWith(`http://127.0.0.1:${E}/`) && !q.url().startsWith('data:')) outside.push(q.url()); });
+    await p4.goto(`http://127.0.0.1:${E}/templates/${t.id}/`, { waitUntil: 'load' });
+    ok(!errs.length, `${t.id}: ${errs.join(' | ')}`);
+    ok(!outside.length, `${t.id} loads from the internet: ${outside[0]}`);
+    const over = await p4.evaluate(() => document.documentElement.scrollWidth);
+    ok(over <= 392, `${t.id} is wider than a phone (${over}px)`);
+    ok(await p4.locator('h1').count() === 1, `${t.id} should have one h1`);
+  }
+  await p4.close();
+});
+await check('Templates: pick one on the wall and the site starts from it', async () => {
+  const p5 = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const errs = []; p5.on('pageerror', e => errs.push(e.message));
+  await p5.goto(`http://127.0.0.1:${E}/`);
+  await p5.locator('[data-tpl-open]').first().click();
+  await until(() => p5.locator('[data-tpl-use]').count().then(c => c >= 5), 'gallery did not list templates');
+  await p5.locator('[data-tpl-kind="website"]').click();
+  await until(() => p5.locator('[data-tpl-use="site-saas"]').count().then(c => c === 1), 'website templates not listed');
+  await p5.locator('[data-tpl-kind="portfolio"]').click();
+  await p5.locator('[data-tpl-use="portfolio-minimal"]').click();
+  await until(() => p5.locator('#wall iframe[data-view]').count().then(c => c === 3), 'site did not start from the template', 20_000);
+  ok(existsSync(join(empty, 'index.html')), 'template not copied into the project');
+  ok(/Device lab template/.test(readFileSync(join(empty, 'index.html'), 'utf8')), 'project index.html is not the template');
+  ok(!errs.length, errs.join(' | '));
+  await p5.close();
+});
+await check('Templates: the AI can list them, and a second template does not overwrite the site', async () => {
+  mcpSid = null;
+  await mcp(E, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '1' } });
+  ok(/site-event/.test((await tool(E, 'list_templates')).content[0].text), 'list_templates misses site-event');
+  const r = await mcp(E, 'tools/call', { name: 'use_template', arguments: { id: 'site-cafe' } });
+  ok(r.isError && /already has a site/.test(r.content[0].text), 'use_template should refuse to overwrite');
+  mcpSid = null;
 });
 await check('Empty project: a plain index.html becomes a website', async () => {
   writeFileSync(join(empty, 'index.html'), '<h1>New site</h1>\n');

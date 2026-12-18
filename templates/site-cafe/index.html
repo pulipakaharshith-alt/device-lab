@@ -1,0 +1,340 @@
+<!-- Device lab template: Crumb & Kettle (local café and bakery). Edit: business name "Crumb & Kettle", tagline, opening hours (hero and visit section), menu items and prices, story text, address and phone, form fields, colours and fonts in :root. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crumb & Kettle | Neighbourhood bakery and café</title>
+<meta name="description" content="Crumb & Kettle bakes bread, pastries and slow coffee every morning on Linden Street. See the menu, opening hours and book a table.">
+<style>
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --bg:#fbf6ef; --paper:#fffdf9; --text:#3b2a20; --muted:#7a5a44; --line:#eadccb;
+  --accent:#9a3b1f; --accent-ink:#ffffff; --butter:#f3d9a4; --sage:#c9d6b8;
+  --dark:#2b1d15; --dark-text:#f4e9dc; --dark-muted:#c9b29c;
+  --radius:22px; --max:1140px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .5em;color:var(--text)}
+h1{font-size:clamp(2.6rem,6.4vw,5rem);letter-spacing:-.02em}
+h2{font-size:clamp(2rem,4vw,3rem)}
+h3{font-size:1.35rem}
+p{margin:0 0 1em}
+a{color:var(--accent)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--serif);font-style:italic;color:var(--accent);font-size:1.15rem;display:block;margin-bottom:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font:600 1rem var(--sans);text-decoration:none;border:2px solid var(--accent);cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-fill{background:var(--accent);color:var(--accent-ink)}
+.btn-line{background:transparent;color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* header */
+header.site{position:sticky;top:0;z-index:20;background:rgba(251,246,239,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+.brand{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand svg{width:34px;height:34px}
+.nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:var(--text);text-decoration:none;font-weight:500;border-radius:999px}
+.nav ul a:hover{background:#f3e7d7}
+.menu-btn{display:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--text);background:transparent;font:600 .95rem var(--sans);color:var(--text);cursor:pointer}
+
+/* hero */
+.hero{padding:64px 0 80px}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.hero p.lead{font-size:1.2rem;color:var(--muted);max-width:36ch}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}
+.hours-card{display:inline-flex;gap:18px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 20px}
+.open-dot{width:12px;height:12px;border-radius:50%;background:#3f7d3a;box-shadow:0 0 0 5px #dcebd5;flex:none}
+.hours-card strong{display:block;color:var(--text)}
+.hours-card span{color:var(--muted);font-size:.95rem}
+.hero-art{position:relative;aspect-ratio:1/1;border-radius:48% 52% 44% 56%/52% 44% 56% 48%;background:radial-gradient(circle at 30% 25%,#fbe7c3,transparent 45%),linear-gradient(145deg,#e7b97a,#b8703c 70%,#8a4a24);box-shadow:0 40px 80px -30px rgba(91,48,20,.5)}
+.hero-art svg{position:absolute;inset:0;width:100%;height:100%}
+.stamp{position:absolute;right:-2%;bottom:2%;width:128px;height:128px;border-radius:50%;background:var(--dark);color:var(--dark-text);display:grid;place-items:center;text-align:center;font-family:var(--serif);font-size:1rem;line-height:1.2;transform:rotate(-10deg);border:3px dashed var(--butter)}
+.stamp b{display:block;font-size:1.6rem;color:var(--butter)}
+
+/* strip */
+.strip{background:var(--dark);color:var(--dark-text);overflow:hidden;padding:18px 0}
+.strip p{margin:0;display:flex;gap:32px;justify-content:center;flex-wrap:wrap;font-family:var(--serif);font-size:1.2rem;font-style:italic}
+.strip span::before{content:"✦";color:var(--butter);margin-right:32px;font-style:normal}
+.strip span:first-child::before{display:none}
+
+section.block{padding:96px 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.head p{color:var(--muted);max-width:42ch;margin:0}
+
+/* menu */
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.menu-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:28px;overflow:hidden}
+.menu-pic{height:120px;border-radius:16px;margin-bottom:22px;position:relative}
+.p1{background:repeating-linear-gradient(45deg,#e2b675 0 14px,#d8a862 14px 28px)}
+.p2{background:radial-gradient(circle at 30% 50%,#fff8ec 0 18%,transparent 19%),radial-gradient(circle at 70% 45%,#fff8ec 0 14%,transparent 15%),linear-gradient(135deg,#6b3f26,#3f2416)}
+.p3{background:radial-gradient(circle at 20% 30%,#f6c6c0 0 10%,transparent 11%),radial-gradient(circle at 60% 70%,#f3d9a4 0 12%,transparent 13%),radial-gradient(circle at 85% 25%,#c9d6b8 0 9%,transparent 10%),#f7ecdc}
+.menu-card h3{display:flex;justify-content:space-between;align-items:baseline}
+.menu-card ul{list-style:none;padding:0;margin:0}
+.menu-card li{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.menu-card li:last-child{border-bottom:0}
+.menu-card li .n{font-weight:600}
+.menu-card li .d{display:block;font-size:.88rem;color:var(--muted);font-weight:400}
+.menu-card li .dots{flex:1}
+.menu-card li .pr{font-family:var(--serif);font-weight:700;color:var(--accent);white-space:nowrap}
+.note{margin-top:20px;color:var(--muted);font-size:.95rem}
+
+/* story */
+.story{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.story-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:center}
+.story-art{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.story-art div{border-radius:20px;min-height:200px}
+.s1{background:linear-gradient(160deg,var(--sage),#9fb38a);grid-row:span 2;min-height:416px!important;position:relative}
+.s1::after{content:"";position:absolute;left:20%;right:20%;bottom:18%;height:46%;border-radius:50% 50% 12px 12px;background:#fdf6ea;box-shadow:inset 0 -18px 0 #ead6b8}
+.s2{background:radial-gradient(circle at 50% 50%,#3b2a20 0 22%,#f3d9a4 23% 40%,#e9c487 41%)}
+.s3{background:repeating-linear-gradient(90deg,#9a3b1f 0 10px,#b14d2c 10px 20px)}
+.story p{color:var(--muted);font-size:1.08rem}
+.sig{font-family:var(--serif);font-style:italic;font-size:1.4rem;color:var(--text)}
+.facts{display:flex;gap:32px;margin-top:28px;flex-wrap:wrap}
+.facts b{display:block;font-family:var(--serif);font-size:2rem;color:var(--accent)}
+.facts span{color:var(--muted);font-size:.92rem}
+
+/* visit */
+.visit-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:28px}
+.map{position:relative;min-height:380px;border-radius:var(--radius);overflow:hidden;background:#ece3d3;
+  background-image:linear-gradient(90deg,transparent 47%,#fffaf2 47% 53%,transparent 53%),linear-gradient(0deg,transparent 60%,#fffaf2 60% 65%,transparent 65%),linear-gradient(20deg,transparent 30%,#fffaf2 30% 33%,transparent 33%),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(0deg,rgba(0,0,0,.04) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,100% 100%,40px 40px,40px 40px;border:1px solid var(--line)}
+.park{position:absolute;left:8%;top:10%;width:30%;height:34%;border-radius:24px;background:var(--sage)}
+.river{position:absolute;right:-10%;bottom:-10%;width:60%;height:40%;border-radius:50%;background:#bcd3dc}
+.pin{position:absolute;left:50%;top:62%;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.pin span{background:var(--dark);color:var(--dark-text);font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:999px;white-space:nowrap}
+.pin i{width:22px;height:22px;background:var(--accent);border:4px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);margin-top:6px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.visit-card{background:var(--dark);color:var(--dark-text);border-radius:var(--radius);padding:36px}
+.visit-card h3{color:#fff}
+.visit-card address{font-style:normal;color:var(--dark-muted);margin-bottom:24px}
+.visit-card table{width:100%;border-collapse:collapse}
+.visit-card td{padding:9px 0;border-bottom:1px solid rgba(244,233,220,.15)}
+.visit-card td:last-child{text-align:right;color:var(--dark-muted)}
+.visit-card a{color:var(--butter)}
+
+/* form */
+.book{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:48px;display:grid;grid-template-columns:1fr 1.4fr;gap:48px}
+.book p{color:var(--muted)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92rem}
+input,select,textarea{font:inherit;font-weight:400;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid #d4c0a8;background:#fff;color:var(--text)}
+textarea{min-height:100px;resize:vertical}
+.full{grid-column:1/-1}
+.thanks{grid-column:1/-1;background:#e6efdd;color:#2f5a2b;border-radius:12px;padding:14px 16px;font-weight:600;margin:0}
+
+footer{background:var(--dark);color:var(--dark-muted);padding:56px 0 40px;margin-top:96px}
+.foot{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;align-items:start}
+footer .brand{color:var(--dark-text)}
+footer ul{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+footer ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--dark-text);text-decoration:none}
+footer small{display:block;margin-top:24px}
+
+@media (max-width:960px){
+  .hero-grid,.story-grid,.visit-grid,.book{grid-template-columns:1fr}
+  .hero-art{max-width:520px;width:100%;margin:0 auto}
+  .menu{grid-template-columns:1fr 1fr}
+  .menu-card:last-child{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .menu-btn{display:inline-flex;align-items:center}
+  .nav ul{display:none;position:absolute;top:72px;left:0;right:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}
+  .nav ul.open{display:flex}
+  .menu{grid-template-columns:1fr}
+  .menu-card:last-child{grid-column:auto}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  .hero{padding:40px 0 56px}
+  section.block{padding:64px 0}
+  .book{padding:28px 20px;border-radius:22px}
+  form{grid-template-columns:1fr}
+  .visit-card{padding:28px 22px}
+  .map{min-height:300px}
+  .stamp{width:104px;height:104px;font-size:.85rem}
+  .stamp b{font-size:1.3rem}
+  .s1{min-height:300px!important}
+  .story-art div{min-height:142px}
+  .strip span::before{margin-right:16px}
+  .strip p{gap:8px 16px}
+}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Crumb and Kettle home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#9a3b1f"/><path d="M10 24c0-6 4.5-10 10-10s10 4 10 10z" fill="#f3d9a4"/><path d="M14 19c2-1 4-1 6 1M20 17c2-1 4-1 6 1" stroke="#9a3b1f" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+      Crumb &amp; Kettle
+    </a>
+    <nav aria-label="Main">
+      <button class="menu-btn" id="menubtn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+      <ul id="navlinks">
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#story">Our story</a></li>
+        <li><a href="#visit">Visit</a></li>
+        <li><a href="#book">Book a table</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="kicker">Bakery and café on Linden Street</span>
+        <h1>Warm bread. Slow coffee. Good mornings.</h1>
+        <p class="lead">We bake everything in house from 5 am. Come in for a flaky croissant, stay for a second cup.</p>
+        <div class="hero-actions">
+          <a class="btn btn-fill" href="#book">Book a table</a>
+          <a class="btn btn-line" href="#menu">See the menu</a>
+        </div>
+        <div class="hours-card">
+          <span class="open-dot" aria-hidden="true"></span>
+          <div><strong>Open today 7 am to 6 pm</strong><span>Weekends 8 am to 4 pm</span></div>
+        </div>
+      </div>
+      <div class="hero-art" role="img" aria-label="Illustration of a loaf of bread and a cup of coffee">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <ellipse cx="190" cy="250" rx="150" ry="80" fill="#f6dcae"/>
+          <path d="M70 240c0-60 55-100 125-100s125 40 125 100c0 20-20 30-125 30S70 260 70 240z" fill="#c9823f"/>
+          <path d="M110 200c20-14 40-18 60-14M160 180c22-14 44-16 64-10M220 186c20-8 40-6 58 6" stroke="#f6dcae" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <rect x="250" y="250" width="90" height="70" rx="14" fill="#fffaf2"/>
+          <path d="M340 268c22 0 22 34 0 34" stroke="#fffaf2" stroke-width="9" fill="none"/>
+          <ellipse cx="295" cy="252" rx="45" ry="10" fill="#5b331c"/>
+          <path d="M282 230c-6-10 6-16 0-26M302 230c-6-10 6-16 0-26" stroke="#fffaf2" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>
+        </svg>
+        <div class="stamp"><div><b>Since</b>2014</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip" aria-hidden="true"><p><span>Sourdough daily</span><span>Local milk</span><span>Oat milk free</span><span>Dogs welcome</span></p></div>
+
+  <section class="block" id="menu">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="kicker">What we make</span><h2>Today's menu</h2></div>
+        <p>Small menu, made fresh. When it is gone, it is gone. Ask us about vegan and gluten free picks.</p>
+      </div>
+      <div class="menu">
+        <article class="menu-card">
+          <div class="menu-pic p1" aria-hidden="true"></div>
+          <h3>Bakery</h3>
+          <ul>
+            <li><span class="n">Butter croissant<span class="d">72 layers, French butter</span></span><span class="dots"></span><span class="pr">$4.20</span></li>
+            <li><span class="n">Cardamom bun<span class="d">Our most loved bake</span></span><span class="dots"></span><span class="pr">$4.80</span></li>
+            <li><span class="n">Country sourdough<span class="d">Whole loaf, 36 hour ferment</span></span><span class="dots"></span><span class="pr">$9.00</span></li>
+            <li><span class="n">Seasonal galette<span class="d">Fruit from the market</span></span><span class="dots"></span><span class="pr">$5.50</span></li>
+          </ul>
+        </article>
+        <article class="menu-card">
+          <div class="menu-pic p2" aria-hidden="true"></div>
+          <h3>Coffee and tea</h3>
+          <ul>
+            <li><span class="n">Espresso<span class="d">House blend, chocolate notes</span></span><span class="dots"></span><span class="pr">$3.20</span></li>
+            <li><span class="n">Flat white<span class="d">Silky and strong</span></span><span class="dots"></span><span class="pr">$4.50</span></li>
+            <li><span class="n">Pour over<span class="d">Single origin, rotates weekly</span></span><span class="dots"></span><span class="pr">$5.00</span></li>
+            <li><span class="n">Kettle chai<span class="d">Spiced and brewed slow</span></span><span class="dots"></span><span class="pr">$4.80</span></li>
+          </ul>
+        </article>
+        <article class="menu-card">
+          <div class="menu-pic p3" aria-hidden="true"></div>
+          <h3>Brunch</h3>
+          <ul>
+            <li><span class="n">Toast and jam<span class="d">Sourdough, cultured butter</span></span><span class="dots"></span><span class="pr">$7.00</span></li>
+            <li><span class="n">Green eggs<span class="d">Soft eggs, herbs, greens</span></span><span class="dots"></span><span class="pr">$13.50</span></li>
+            <li><span class="n">Granola bowl<span class="d">Yogurt, honey, fruit</span></span><span class="dots"></span><span class="pr">$10.00</span></li>
+            <li><span class="n">Ham and cheese melt<span class="d">On our own focaccia</span></span><span class="dots"></span><span class="pr">$12.00</span></li>
+          </ul>
+        </article>
+      </div>
+      <p class="note">Brunch served until 2 pm. Prices include tax.</p>
+    </div>
+  </section>
+
+  <section class="block story" id="story">
+    <div class="wrap story-grid">
+      <div class="story-art" aria-hidden="true"><div class="s1"></div><div class="s2"></div><div class="s3"></div></div>
+      <div>
+        <span class="kicker">Our story</span>
+        <h2>A tiny oven and a big idea.</h2>
+        <p>Crumb &amp; Kettle started in 2014 with one secondhand oven and a family recipe for cardamom buns.</p>
+        <p>Today we are a team of twelve. We still bake every loaf by hand, buy flour from a mill two hours away and know most of our guests by name.</p>
+        <p class="sig">Mara and Teo, founders</p>
+        <div class="facts">
+          <div><b>5 am</b><span>First loaves out</span></div>
+          <div><b>40+</b><span>Bakes each week</span></div>
+          <div><b>12</b><span>Friendly faces</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="visit">
+    <div class="wrap">
+      <div class="head"><div><span class="kicker">Come say hi</span><h2>Find us</h2></div><p>Two minutes from Linden Park. Street parking and bike racks out front.</p></div>
+      <div class="visit-grid">
+        <div class="map" role="img" aria-label="Simple map showing Crumb and Kettle near Linden Park">
+          <div class="park"></div><div class="river"></div>
+          <div class="pin"><span>Crumb &amp; Kettle</span><i></i></div>
+        </div>
+        <div class="visit-card">
+          <h3>Linden Street</h3>
+          <address>218 Linden Street<br>Maplewood, 40412<br><a href="tel:+15550134422">(555) 013 4422</a></address>
+          <table>
+            <caption class="kicker" style="text-align:left;color:var(--butter)">Opening hours</caption>
+            <tr><td>Monday to Friday</td><td>7 am to 6 pm</td></tr>
+            <tr><td>Saturday</td><td>8 am to 4 pm</td></tr>
+            <tr><td>Sunday</td><td>8 am to 4 pm</td></tr>
+            <tr><td>Holidays</td><td>9 am to 1 pm</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="book" style="padding-top:0">
+    <div class="wrap">
+      <div class="book">
+        <div>
+          <span class="kicker">Reservations</span>
+          <h2>Book a table</h2>
+          <p>Tables for up to eight. For bigger groups or cake orders, leave a note and we will call you back.</p>
+        </div>
+        <form action="#" onsubmit="event.preventDefault();this.querySelector('.thanks').hidden=false;this.reset();">
+          <label>Name<input name="name" autocomplete="name" required></label>
+          <label>Phone or email<input name="contact" autocomplete="email" required></label>
+          <label>Date<input type="date" name="date" required></label>
+          <label>Guests<select name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5 to 8</option></select></label>
+          <label class="full">Note (optional)<textarea name="note" placeholder="Birthday, high chair, cake order..."></textarea></label>
+          <div class="full"><button class="btn btn-fill" type="submit">Request a table</button></div>
+          <p class="thanks" role="status" hidden>Thank you. We will confirm your table soon.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="brand" href="#top">Crumb &amp; Kettle</a><p style="margin-top:8px">218 Linden Street, Maplewood</p></div>
+      <ul><li><a href="#menu">Menu</a></li><li><a href="#story">Story</a></li><li><a href="#visit">Visit</a></li><li><a href="#book">Book</a></li><li><a href="#top">Instagram</a></li></ul>
+    </div>
+    <small>© 2026 Crumb &amp; Kettle. Baked with care.</small>
+  </div>
+</footer>
+<script>
+(function(){
+  var b=document.getElementById('menubtn'),l=document.getElementById('navlinks');
+  b.addEventListener('click',function(){var o=l.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Close':'Menu';});
+  l.addEventListener('click',function(e){if(e.target.tagName==='A'){l.classList.remove('open');b.setAttribute('aria-expanded','false');b.textContent='Menu';}});
+})();
+</script>
+</body>
+</html>

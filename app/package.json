@@ -40,6 +40,10 @@
       {
         "from": "../skills",
         "to": "skills"
+      },
+      {
+        "from": "../templates",
+        "to": "templates"
       }
     ],
     "mac": {

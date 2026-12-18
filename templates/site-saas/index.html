@@ -1,0 +1,370 @@
+<!-- Device lab template: Ledgerly (software product landing page). Edit: product name "Ledgerly", headline and subhead, the product mock in .mock, logo names in .logos, features, steps, pricing tiers and prices (data-monthly / data-yearly), FAQ, footer links, colours and fonts in :root. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerly | Invoicing and cash flow for small teams</title>
+<meta name="description" content="Ledgerly sends your invoices, chases late payments and shows your cash flow in one calm place. Start free in two minutes.">
+<style>
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ink:#0f172a; --text:#1e293b; --muted:#475569; --bg:#ffffff; --soft:#f5f7fb; --line:#e2e8f0;
+  --accent:#4338ca; --accent-ink:#ffffff; --accent-soft:#eef0ff;
+  --dark:#0f172a; --dark-text:#e2e8f0; --dark-muted:#94a3b8;
+  --good:#047857; --radius:16px; --max:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--text);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{color:var(--accent)}
+h1,h2,h3{color:var(--ink);line-height:1.15;margin:0 0 .5em;letter-spacing:-.02em}
+h1{font-size:clamp(2.3rem,5.4vw,4rem);letter-spacing:-.035em}
+h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font:600 1rem var(--font);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 18px rgba(67,56,202,.25)}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:99}
+
+/* header */
+header.site{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;color:var(--ink);text-decoration:none}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#7c3aed);position:relative}
+.brand-mark::after{content:"";position:absolute;inset:8px 7px;border-left:3px solid #fff;border-bottom:3px solid #fff;border-radius:0 0 0 3px}
+.nav-links{display:flex;gap:28px;align-items:center;list-style:none;margin:0;padding:0}
+.nav-links a{color:var(--muted);text-decoration:none;font-weight:500;padding:12px 0}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{display:flex;gap:10px;align-items:center}
+.menu-btn{display:none;width:48px;height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;align-items:center;justify-content:center}
+.menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:18px;height:2px;background:var(--ink);position:relative;border-radius:2px}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+.menu-btn span::before{top:-6px}.menu-btn span::after{top:6px}
+
+/* hero */
+.hero{padding:80px 0 40px;background:radial-gradient(900px 400px at 85% 0%,var(--accent-soft),transparent 70%),radial-gradient(700px 360px at 0% 30%,#f0f9ff,transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+.hero p.lead{font-size:1.2rem;color:var(--muted);max-width:34ch}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 16px}
+.fine{font-size:.9rem;color:var(--muted)}
+.fine b{color:var(--good)}
+
+/* product mock */
+.mock{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 70px -20px rgba(15,23,42,.28);overflow:hidden}
+.mock-bar{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.mock-bar i{width:10px;height:10px;border-radius:50%;background:#cbd5e1}
+.mock-body{display:grid;grid-template-columns:150px 1fr;min-height:340px}
+.mock-side{background:var(--soft);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+.mock-side span{font-size:.8rem;color:var(--muted);padding:8px 10px;border-radius:8px}
+.mock-side span.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.mock-main{padding:18px;display:flex;flex-direction:column;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;font-size:.7rem;color:var(--muted)}
+.kpi strong{font-size:1.05rem;color:var(--ink)}
+.kpi em{font-style:normal;font-size:.7rem;color:var(--good);font-weight:600}
+.chart{border:1px solid var(--line);border-radius:12px;padding:12px;height:120px;display:flex;align-items:flex-end;gap:6px}
+.chart b{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#818cf8,var(--accent))}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;padding:7px 10px;border-radius:8px;background:var(--soft)}
+.pill{font-size:.68rem;font-weight:600;padding:3px 8px;border-radius:99px}
+.pill.paid{background:#d1fae5;color:#065f46}.pill.due{background:#fef3c7;color:#92400e}
+
+/* logos */
+.logos{padding:40px 0 64px}
+.logos p{text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:20px}
+.logo-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 44px}
+.logo-row span{font-weight:700;font-size:1.15rem;color:#64748b;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.logo-row span::before{content:"";width:18px;height:18px;border-radius:5px;background:#cbd5e1}
+.logo-row span:nth-child(2)::before{border-radius:50%}
+.logo-row span:nth-child(3)::before{transform:rotate(45deg);border-radius:3px}
+.logo-row span:nth-child(5)::before{border-radius:50% 50% 4px 4px}
+
+section.block{padding:88px 0}
+.center{text-align:center;max-width:640px;margin:0 auto 48px}
+.center p{color:var(--muted);font-size:1.1rem}
+
+/* features */
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature{border:1px solid var(--line);border-radius:var(--radius);padding:28px;background:#fff;transition:box-shadow .2s}
+.feature:hover{box-shadow:0 14px 40px -18px rgba(15,23,42,.25)}
+.feature p{color:var(--muted);margin:0}
+.ico{width:46px;height:46px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;margin-bottom:18px}
+.ico svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* steps */
+.soft{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{background:#fff;border-radius:var(--radius);padding:28px;border:1px solid var(--line);position:relative}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;margin-bottom:16px}
+.steps p{color:var(--muted);margin:0}
+
+/* pricing */
+.toggle{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px;margin-top:8px}
+.toggle button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:transparent;font:600 .95rem var(--font);color:var(--muted);cursor:pointer}
+.toggle button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.save{color:var(--good);font-weight:700;font-size:.8rem;margin-left:4px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{border:1px solid var(--line);border-radius:20px;padding:32px;display:flex;flex-direction:column;background:#fff}
+.plan.pop{background:var(--dark);border-color:var(--dark);color:var(--dark-text);position:relative;box-shadow:0 30px 60px -25px rgba(15,23,42,.5)}
+.plan.pop h3,.plan.pop .price{color:#fff}
+.plan.pop .plan-desc,.plan.pop .per{color:var(--dark-muted)}
+.badge{position:absolute;top:-13px;left:32px;background:#a5b4fc;color:var(--dark);font-size:.75rem;font-weight:700;padding:5px 12px;border-radius:999px}
+.plan-desc{color:var(--muted);min-height:3em}
+.price{font-size:2.8rem;font-weight:700;color:var(--ink);letter-spacing:-.03em;margin:8px 0 0}
+.per{color:var(--muted);font-size:.9rem;margin-bottom:22px}
+.plan ul{list-style:none;padding:0;margin:0 0 28px;display:flex;flex-direction:column;gap:10px;flex:1}
+.plan li{padding-left:28px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:6px;width:12px;height:7px;border-left:2px solid var(--good);border-bottom:2px solid var(--good);transform:rotate(-45deg)}
+.plan.pop li::before{border-color:#6ee7b7}
+.plan.pop .btn-primary{background:#fff;color:var(--dark);box-shadow:none}
+
+/* faq */
+.faq{max-width:760px;margin:0 auto}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;font-weight:600;color:var(--ink);font-size:1.05rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.5rem;font-weight:400;color:var(--accent);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted);padding-bottom:18px;margin:0}
+
+/* cta */
+.cta{background:var(--dark);border-radius:28px;padding:72px 32px;text-align:center;color:var(--dark-text);position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(129,140,248,.35),transparent 70%);top:-260px;right:-120px}
+.cta h2{color:#fff;position:relative}
+.cta p{color:var(--dark-muted);font-size:1.1rem;position:relative;max-width:40ch;margin:0 auto 28px}
+.cta .btn{position:relative}
+.cta .btn-primary{background:#fff;color:var(--dark)}
+
+footer.site{padding:64px 0 40px;border-top:1px solid var(--line);margin-top:88px}
+.foot{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:32px}
+.foot h4{font-size:.85rem;color:var(--ink);margin:0 0 12px}
+.foot ul{list-style:none;padding:0;margin:0}
+.foot li a{display:inline-block;padding:6px 0;color:var(--muted);text-decoration:none}
+.foot li a:hover{color:var(--ink)}
+.copy{margin-top:40px;color:var(--muted);font-size:.88rem}
+
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr}
+  .features{grid-template-columns:1fr 1fr}
+  .plans{grid-template-columns:1fr;max-width:520px;margin:0 auto}
+  .foot{grid-template-columns:1fr 1fr}
+}
+@media (max-width:820px){
+  .menu-btn{display:inline-flex}
+  .nav-links{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:8px 24px 20px;border-bottom:1px solid var(--line)}
+  .nav-links.open{display:flex}
+  .nav-links a{display:block;padding:14px 0;border-bottom:1px solid var(--line)}
+  .nav-cta .btn-ghost{display:none}
+  .steps{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .wrap{padding:0 20px}
+  .hero{padding:48px 0 24px}
+  .features{grid-template-columns:1fr}
+  .mock-body{grid-template-columns:1fr}
+  .mock-side{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(3){display:none}
+  section.block{padding:64px 0}
+  .cta{padding:56px 22px;border-radius:22px}
+  .nav-cta .btn-primary{padding:0 14px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Ledgerly</a>
+    <nav aria-label="Main">
+      <ul class="nav-links" id="navlinks">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="#pricing">Sign in</a>
+      <a class="btn btn-primary" href="#pricing">Start free</a>
+      <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks" id="menubtn"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Invoicing for small teams</span>
+        <h1>Get paid on time, without the chasing.</h1>
+        <p class="lead">Ledgerly sends your invoices, nudges late payers for you and shows your cash flow in one calm place.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#pricing">Start free for 14 days</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+        <p class="fine"><b>No card needed.</b> Set up in about two minutes.</p>
+      </div>
+      <div class="mock" role="img" aria-label="Ledgerly dashboard showing revenue, a monthly chart and recent invoices">
+        <div class="mock-bar"><i></i><i></i><i></i></div>
+        <div class="mock-body">
+          <div class="mock-side"><span class="on">Overview</span><span>Invoices</span><span>Clients</span><span>Reminders</span><span>Reports</span></div>
+          <div class="mock-main">
+            <div class="kpis">
+              <div class="kpi"><small>Paid this month</small><strong>$48,210</strong> <em>+12%</em></div>
+              <div class="kpi"><small>Outstanding</small><strong>$9,640</strong></div>
+              <div class="kpi"><small>Avg. days to pay</small><strong>11</strong> <em>-4</em></div>
+            </div>
+            <div class="chart" aria-hidden="true">
+              <b style="height:38%"></b><b style="height:52%"></b><b style="height:44%"></b><b style="height:63%"></b><b style="height:58%"></b><b style="height:72%"></b><b style="height:66%"></b><b style="height:84%"></b><b style="height:78%"></b><b style="height:95%"></b>
+            </div>
+            <div class="rows">
+              <div class="row"><span>INV-1042 · Fernhill Design</span><span class="pill paid">Paid</span></div>
+              <div class="row"><span>INV-1043 · Brightwater Co.</span><span class="pill due">Due in 3 days</span></div>
+              <div class="row"><span>INV-1044 · Oakline Studio</span><span class="pill paid">Paid</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="logos" aria-label="Teams using Ledgerly">
+    <div class="wrap">
+      <p>Trusted by 4,000+ small teams</p>
+      <div class="logo-row">
+        <span>Fernhill</span><span>Brightwater</span><span>Oakline</span><span>Quillmark</span><span>Harborly</span><span>Pinecrest</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">Features</span>
+        <h2>Everything after "send invoice", handled.</h2>
+        <p>Spend less time on money admin and more time on the work you love.</p>
+      </div>
+      <div class="features">
+        <article class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/></svg></div><h3>Invoices in seconds</h3><p>Pick a client, add lines, send. Ledgerly fills in tax, terms and your branding.</p></article>
+        <article class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><h3>Polite auto reminders</h3><p>Friendly nudges go out before and after the due date. You never write an awkward email again.</p></article>
+        <article class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><h3>Live cash flow</h3><p>See what is paid, what is due and what is coming next month at a glance.</p></article>
+        <article class="feature"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div><h3>Card and bank pay</h3><p>Clients pay from the invoice link. Money lands in your account in two days.</p></article>
+        <article class="feature"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/></svg></div><h3>Built for teams</h3><p>Invite your bookkeeper or partner. Set who can send, approve or only view.</p></article>
+        <article class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Safe by default</h3><p>Encrypted data, two-step sign in and daily backups. Your numbers stay yours.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block soft" id="how">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">How it works</span>
+        <h2>Three steps to calmer money.</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Connect your account</h3><p>Link your bank and add your logo. Ledgerly learns your usual terms.</p></li>
+        <li><h3>Send your first invoice</h3><p>Use a template or import clients from a spreadsheet in one click.</p></li>
+        <li><h3>Let reminders run</h3><p>Ledgerly follows up for you and tells you the moment money arrives.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="pricing">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">Pricing</span>
+        <h2>Simple plans. Cancel any time.</h2>
+        <div class="toggle" role="group" aria-label="Billing period">
+          <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
+          <button type="button" data-period="yearly" aria-pressed="false">Yearly <span class="save">Save 20%</span></button>
+        </div>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <h3>Starter</h3>
+          <p class="plan-desc">For freelancers sending a few invoices a month.</p>
+          <p class="price" data-monthly="$0" data-yearly="$0">$0</p>
+          <p class="per" data-monthly="Free forever" data-yearly="Free forever">Free forever</p>
+          <ul><li>5 invoices a month</li><li>Card payments</li><li>Basic reminders</li></ul>
+          <a class="btn btn-ghost" href="#top">Start free</a>
+        </article>
+        <article class="plan pop">
+          <span class="badge">Most popular</span>
+          <h3>Growth</h3>
+          <p class="plan-desc">For small teams who want to get paid faster.</p>
+          <p class="price" data-monthly="$19" data-yearly="$15">$19</p>
+          <p class="per" data-monthly="per month" data-yearly="per month, billed yearly">per month</p>
+          <ul><li>Unlimited invoices</li><li>Smart auto reminders</li><li>Cash flow forecast</li><li>3 team seats</li></ul>
+          <a class="btn btn-primary" href="#top">Try Growth free</a>
+        </article>
+        <article class="plan">
+          <h3>Scale</h3>
+          <p class="plan-desc">For growing firms with many clients and approvals.</p>
+          <p class="price" data-monthly="$49" data-yearly="$39">$49</p>
+          <p class="per" data-monthly="per month" data-yearly="per month, billed yearly">per month</p>
+          <ul><li>Everything in Growth</li><li>Approval flows</li><li>Multi-currency</li><li>Unlimited seats</li></ul>
+          <a class="btn btn-ghost" href="#top">Talk to us</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block soft" id="faq">
+    <div class="wrap">
+      <div class="center"><span class="eyebrow">FAQ</span><h2>Questions, answered.</h2></div>
+      <div class="faq">
+        <details><summary>Is there really a free plan?</summary><p>Yes. Starter is free forever for up to five invoices a month. Upgrade only when you need more.</p></details>
+        <details><summary>Can my clients pay without an account?</summary><p>Yes. They open the invoice link and pay by card or bank transfer. No sign up needed.</p></details>
+        <details><summary>Can I import my old invoices?</summary><p>You can import clients and past invoices from a spreadsheet. Most teams are done in a few minutes.</p></details>
+        <details><summary>What happens if I cancel?</summary><p>You keep read access to all your invoices and can export everything at any time.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Your next invoice could be paid by Friday.</h2>
+        <p>Join thousands of small teams who stopped chasing payments.</p>
+        <a class="btn btn-primary" href="#pricing">Start free for 14 days</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Ledgerly</a><p class="fine" style="margin-top:12px;max-width:28ch">Calm invoicing and cash flow for small teams.</p></div>
+      <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#how">How it works</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#top">About</a></li><li><a href="#top">Careers</a></li><li><a href="#top">Contact</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="#top">Privacy</a></li><li><a href="#top">Terms</a></li><li><a href="#top">Security</a></li></ul></div>
+    </div>
+    <p class="copy">© 2026 Ledgerly. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var btn=document.getElementById('menubtn'),links=document.getElementById('navlinks');
+  btn.addEventListener('click',function(){var o=links.classList.toggle('open');btn.setAttribute('aria-expanded',o);btn.setAttribute('aria-label',o?'Close menu':'Open menu');});
+  links.addEventListener('click',function(e){if(e.target.tagName==='A'){links.classList.remove('open');btn.setAttribute('aria-expanded','false');}});
+  var toggles=document.querySelectorAll('[data-period]');
+  toggles.forEach(function(t){t.addEventListener('click',function(){
+    var p=t.getAttribute('data-period');
+    toggles.forEach(function(x){x.setAttribute('aria-pressed',x===t);});
+    document.querySelectorAll('[data-'+p+']').forEach(function(el){el.textContent=el.getAttribute('data-'+p);});
+  });});
+})();
+</script>
+</body>
+</html>

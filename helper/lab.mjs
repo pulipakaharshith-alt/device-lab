@@ -25,6 +25,7 @@ import { projectConfig } from './detect.mjs';
 import { createWeb } from './web.mjs';
 import { createSteps } from './steps.mjs';
 import * as github from './github.mjs';
+import { listTemplates, templateFile, useTemplate } from './templates.mjs';
 
 // The GitHub login from the Mac app (Sign in with GitHub). Taken out of the environment at once so the
 // dev servers, builds and scripts this helper starts never inherit it; only git push uses it, per command.
@@ -109,6 +110,15 @@ function start() {
   steps.snapshot('Start of this session').catch(e => console.error('steps:', e.message));
   const web = createWeb({ project: PROJECT, here: HERE, port: PORT + 1, emit, config: () => config(true), onFile: f => steps.changed(f) });
   /** Open the running website in Safari or Chrome on the phones of one platform, through the preview (page errors are reported). */
+  /** Puts a template into the project, saves it as a step and starts the website. */
+  async function startFromTemplate(id, replace, who) {
+    const t = useTemplate(PROJECT, id, { replace });
+    await steps.snapshot(`Started from the ${t.name} template`, '', who === 'You' ? '' : who).catch(() => {});
+    emit('ok', `Started from the ${t.name} template (${t.kind}). Ask your AI to make it yours.`, who);
+    const w = await web.start();
+    return { template: t, web: w };
+  }
+
   async function openWebsite(p, path = '/') {
     await web.start();
     // Pressing "Show on iPhone" with no phone running starts one first, instead of an error.
@@ -517,7 +527,7 @@ function start() {
     };
   }
 
-  const lab = { web, openWebsite, state, emit, waitFor, config, driver, invalidate, device, boot, stopAll, phones: PHONES, screenshots, noteAgent, takePending, saveNote, remember, writeBrief, memoryText, context, installAndLaunch, openUrl, buildAndRun, gitPush, status };
+  const lab = { web, openWebsite, startFromTemplate, listTemplates, state, emit, waitFor, config, driver, invalidate, device, boot, stopAll, phones: PHONES, screenshots, noteAgent, takePending, saveNote, remember, writeBrief, memoryText, context, installAndLaunch, openUrl, buildAndRun, gitPush, status };
   const mcp = createMcp(lab);
 
   // ---------- HTTP ----------
@@ -547,6 +557,8 @@ function start() {
         res.writeHead(r.status, r.headers); return res.end(r.body);
       }
       if (req.method === 'GET' && (p === '/' || p === '/index.html')) return send(res, 200, await readFile(join(HERE, 'ui/index.html')), 'text/html; charset=utf-8');
+      if (req.method === 'GET' && p.startsWith('/templates/')) { const f = templateFile(p); return f ? send(res, 200, await readFile(f), /\.html$/.test(f) ? 'text/html; charset=utf-8' : /\.css$/.test(f) ? 'text/css' : /\.svg$/.test(f) ? 'image/svg+xml' : 'application/octet-stream') : send(res, 404, { error: 'not found' }); }
+      if (req.method === 'GET' && p === '/api/templates') return send(res, 200, { templates: listTemplates() });
       if (req.method === 'GET' && p === '/stream') return send(res, 200, await readFile(join(HERE, 'ui/stream.html')), 'text/html; charset=utf-8');
       if (req.method === 'GET' && p === '/watch') return send(res, 200, await readFile(join(HERE, '../web/watch.html')), 'text/html; charset=utf-8');
       if (req.method === 'GET' && p === '/api/status') return send(res, 200, await status());
@@ -587,6 +599,7 @@ function start() {
         queue(`The user went back to an earlier step on the timeline: "${r.label}". The project's files now match that step (${r.changed} file${r.changed === 1 ? '' : 's'} changed${r.removed.length ? `, removed ${r.removed.slice(0, 8).join(', ')}` : ''}). Don't redo the undone changes unless the user asks. Re-read any file before editing it.`);
         return send(res, 200, { ok: true, ...r });
       }
+      if (p === '/api/templates/use') { try { return send(res, 200, { ok: true, ...(await startFromTemplate(b.id, !!b.replace, 'You')) }); } catch (e) { return send(res, 200, { ok: false, error: e.message }); } }
       if (p === '/api/website/start') { try { return send(res, 200, { ok: true, web: await web.start() }); } catch (e) { return send(res, 200, { ok: false, error: e.message }); } }
       if (p === '/api/website/stop') { web.stop(); emit('user', 'Stopped the website'); return send(res, 200, { ok: true }); }
       if (p === '/api/website/phones') { try { return send(res, 200, { ok: true, text: await openWebsite(b.platform, b.path || '/') }); } catch (e) { return send(res, 200, { ok: false, error: e.message }); } }

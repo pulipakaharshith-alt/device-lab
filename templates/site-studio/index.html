@@ -1,0 +1,311 @@
+<!-- Device lab template: Studio Halden (creative agency or studio). Edit: studio name "Studio Halden", hero statement, services, project titles and tags in the work grid, process steps, team names and roles, client names and quotes, contact email and form, colours and fonts in :root. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Halden | Brand, digital and motion studio</title>
+<meta name="description" content="Studio Halden is an independent design studio. We build brands, websites and motion for curious companies. See our work and start a project.">
+<style>
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --bg:#f2efe8; --ink:#111111; --muted:#5c5a55; --line:#d9d4c9;
+  --accent:#ff5a1f; --accent-text:#a8340a;
+  --dark:#111111; --dark-text:#f2efe8; --dark-muted:#a3a09a;
+  --max:1280px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:.95;letter-spacing:-.045em;font-weight:800}
+h1{font-size:clamp(3.2rem,11vw,10.5rem)}
+h2{font-size:clamp(2.6rem,7vw,6rem)}
+h3{font-size:1.5rem;letter-spacing:-.02em;line-height:1.15}
+p{margin:0 0 1em}
+a{color:inherit}
+em.serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.03em}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 32px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:24px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:700 1rem var(--font);text-decoration:none;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.btn.out{background:transparent;color:var(--ink)}
+
+/* header */
+header.site{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;align-items:center;height:72px}
+.brand{font-weight:800;font-size:1.25rem;letter-spacing:-.03em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:22px;height:22px;background:var(--accent);border-radius:50% 50% 50% 0;display:block}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;font-weight:600;border-radius:999px}
+.nav ul a:hover{background:var(--ink);color:var(--bg)}
+.menu-btn{display:none;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);border:0;font:700 .95rem var(--font);cursor:pointer}
+
+/* hero */
+.hero{padding:72px 0 56px}
+.hero h1 .dot{color:var(--accent)}
+.hero-foot{display:grid;grid-template-columns:1fr 1fr auto;gap:32px;align-items:end;margin-top:56px;padding-top:28px;border-top:2px solid var(--ink)}
+.hero-foot p{font-size:1.15rem;max-width:36ch;margin:0}
+.avail{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.avail::before{content:"";width:10px;height:10px;border-radius:50%;background:#1f8a3a;box-shadow:0 0 0 4px #cfe8d3}
+
+/* marquee */
+.marquee{background:var(--accent);color:var(--ink);overflow:hidden;white-space:nowrap;padding:18px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.marquee div{display:inline-block;font-weight:800;font-size:clamp(1.4rem,3vw,2.2rem);letter-spacing:-.03em;animation:slide 30s linear infinite}
+.marquee span{margin:0 28px}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee div{animation:none}}
+
+section.block{padding:120px 0}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;margin-bottom:64px}
+.sec-head p{font-size:1.15rem;color:var(--muted);max-width:40ch;margin:0;justify-self:end}
+
+/* services */
+.services{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.services li{display:grid;grid-template-columns:80px 1.2fr 1.5fr;gap:24px;padding:32px 0;border-bottom:1px solid var(--line);align-items:baseline;transition:padding .25s}
+.services li:hover{padding-left:12px}
+.services .n{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--accent-text)}
+.services h3{font-size:clamp(1.6rem,3vw,2.6rem);letter-spacing:-.04em}
+.services p{color:var(--muted);margin:0}
+
+/* work */
+.dark{background:var(--dark);color:var(--dark-text)}
+.dark .label{color:var(--dark-muted)}
+.dark .sec-head p{color:var(--dark-muted)}
+.work{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.proj{grid-column:span 6;text-decoration:none;color:var(--dark-text);display:block}
+.proj.wide{grid-column:span 7}.proj.narrow{grid-column:span 5}
+.thumb{aspect-ratio:4/3;border-radius:6px;overflow:hidden;position:relative;margin-bottom:16px;transition:transform .35s}
+.proj:hover .thumb{transform:scale(.985)}
+.t1{background:#2a3dff}
+.t1::before{content:"";position:absolute;width:60%;aspect-ratio:1;border-radius:50%;background:#ffd23f;left:10%;top:20%}
+.t1::after{content:"";position:absolute;width:45%;height:45%;background:#ff5a1f;right:10%;bottom:12%;mix-blend-mode:multiply}
+.t2{background:repeating-linear-gradient(90deg,#efe6d4 0 28px,#e3d6bc 28px 56px)}
+.t2::after{content:"Mosswell";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:clamp(2rem,5vw,4rem);color:#2f4a2a}
+.t3{background:linear-gradient(180deg,#0f2b23 0 55%,#d8f36b 55%)}
+.t3::after{content:"";position:absolute;width:34%;aspect-ratio:1;border-radius:50%;border:14px solid #d8f36b;left:33%;top:18%}
+.t4{background:conic-gradient(from 45deg at 50% 50%,#ff8fb1,#ffd0a8,#b8a4ff,#8fd3ff,#ff8fb1)}
+.t4::after{content:"";position:absolute;inset:22%;background:var(--dark);border-radius:20px;box-shadow:0 0 0 10px rgba(255,255,255,.4)}
+.t5{background:#e9e4da}
+.t5::before,.t5::after{content:"";position:absolute;bottom:0;width:30%;background:var(--ink)}
+.t5::before{left:18%;height:70%}
+.t5::after{left:52%;height:45%;background:var(--accent)}
+.t6{background:radial-gradient(circle at 30% 70%,#ffefb0 0 18%,transparent 19%),radial-gradient(circle at 70% 35%,#ff5a1f 0 22%,transparent 23%),#1f1f1f}
+.proj-meta{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
+.proj-meta h3{font-size:1.4rem}
+.proj-meta span{color:var(--dark-muted);font-size:.95rem}
+
+/* process */
+.process{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--ink);list-style:none;margin:0;padding:0}
+.process li{padding:32px 28px 8px 0;border-right:1px solid var(--line);margin-right:28px}
+.process li:last-child{border-right:0;margin-right:0}
+.process b{display:block;font-size:3.5rem;font-weight:800;letter-spacing:-.05em;color:var(--accent-text);line-height:1;margin-bottom:24px}
+.process p{color:var(--muted);margin:10px 0 0}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.person{margin:0}
+.face{aspect-ratio:3/4;border-radius:6px;margin-bottom:14px;position:relative;overflow:hidden}
+.face::before{content:"";position:absolute;width:44%;aspect-ratio:1;border-radius:50%;left:28%;top:22%;background:rgba(17,17,17,.82)}
+.face::after{content:"";position:absolute;width:76%;height:40%;border-radius:50% 50% 0 0;left:12%;bottom:-6%;background:rgba(17,17,17,.82)}
+.f1{background:#ffb199}.f2{background:#c8d9a8}.f3{background:#a9c4ff}.f4{background:#ffd76a}
+.person figcaption b{display:block;font-size:1.15rem}
+.person figcaption span{color:var(--muted)}
+
+/* clients */
+.clients{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line);margin-bottom:72px}
+.clients span{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:110px;display:grid;place-items:center;font-weight:800;font-size:1.3rem;letter-spacing:-.03em;color:var(--muted);text-align:center;padding:12px}
+.clients span:nth-child(3n+2){font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.5rem}
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.quote{background:#fff;border-radius:6px;padding:40px;margin:0}
+.quote blockquote{margin:0 0 24px;font-family:var(--serif);font-size:clamp(1.3rem,2.2vw,1.75rem);line-height:1.3;letter-spacing:-.01em}
+.quote figcaption{color:var(--muted)}
+.quote figcaption b{color:var(--ink)}
+
+/* contact */
+.contact h2 a{text-decoration:none;color:var(--accent);word-break:break-word}
+.contact h2 a:hover{text-decoration:underline}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:64px}
+.contact-grid p{color:var(--dark-muted);font-size:1.1rem}
+form{display:grid;gap:16px}
+label{display:flex;flex-direction:column;gap:8px;font-weight:600;font-size:.95rem}
+input,select,textarea{font:inherit;min-height:52px;padding:12px 16px;border-radius:10px;border:1.5px solid #3a3a3a;background:#1c1c1c;color:var(--dark-text)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+textarea{min-height:120px;resize:vertical}
+.dark .btn{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.dark .btn:hover{background:var(--dark-text);border-color:var(--dark-text)}
+.thanks{background:#1f3b26;color:#cfeed6;border-radius:10px;padding:14px 16px;font-weight:600;margin:0}
+footer{background:var(--dark);color:var(--dark-muted);border-top:1px solid #2a2a2a;padding:32px 0}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--dark-text);text-decoration:none}
+
+@media (min-width:1001px){.thumb{aspect-ratio:auto;height:clamp(300px,28vw,400px)}}
+@media (max-width:1000px){
+  .sec-head{grid-template-columns:1fr}
+  .sec-head p{justify-self:start}
+  .services li{grid-template-columns:56px 1fr}
+  .services li p{grid-column:2}
+  .proj,.proj.wide,.proj.narrow{grid-column:span 12}
+  .process{grid-template-columns:1fr 1fr}
+  .process li:nth-child(2){border-right:0;margin-right:0}
+  .team{grid-template-columns:repeat(4,1fr);gap:16px}
+  .quotes,.contact-grid{grid-template-columns:1fr}
+  .hero-foot{grid-template-columns:1fr;justify-items:start}
+}
+@media (min-width:640px) and (max-width:1000px){
+  .proj,.proj.wide,.proj.narrow{grid-column:span 6}
+}
+@media (max-width:720px){
+  .menu-btn{display:inline-flex;align-items:center}
+  .nav ul{display:none;position:absolute;top:72px;left:0;right:0;background:var(--bg);flex-direction:column;padding:8px 20px 20px;border-bottom:2px solid var(--ink)}
+  .nav ul.open{display:flex}
+  .nav ul a{font-size:1.4rem;font-weight:800}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  section.block{padding:80px 0}
+  .hero{padding:48px 0 40px}
+  .services li{grid-template-columns:1fr;gap:8px}
+  .services li p{grid-column:auto}
+  .process{grid-template-columns:1fr}
+  .process li{border-right:0;margin-right:0;border-bottom:1px solid var(--line);padding:24px 0}
+  .clients{grid-template-columns:1fr 1fr}
+  .quote{padding:28px 22px}
+  .team{grid-template-columns:1fr 1fr;gap:16px}
+}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top"><i aria-hidden="true"></i>Studio Halden</a>
+    <nav aria-label="Main">
+      <button class="menu-btn" id="menubtn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+      <ul id="navlinks">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="label">Independent design studio</span>
+      <h1>We make brands people <em class="serif">remember</em><span class="dot">.</span></h1>
+      <div class="hero-foot">
+        <p>Studio Halden is a small team of designers and makers. We shape brands, websites and motion for curious companies.</p>
+        <span class="avail">Booking projects for spring 2027</span>
+        <a class="btn" href="#contact">Start a project</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div><span>Brand identity</span>✺<span>Websites</span>✺<span>Motion</span>✺<span>Packaging</span>✺<span>Campaigns</span>✺<span>Brand identity</span>✺<span>Websites</span>✺<span>Motion</span>✺<span>Packaging</span>✺<span>Campaigns</span>✺</div></div>
+
+  <section class="block" id="services">
+    <div class="wrap">
+      <div class="sec-head"><div><span class="label">What we do</span><h2>Services</h2></div><p>We work in small, senior teams. You talk to the people doing the work, every week.</p></div>
+      <ul class="services">
+        <li><span class="n">01</span><h3>Brand identity</h3><p>Naming, strategy, logos and full visual systems that grow with you.</p></li>
+        <li><span class="n">02</span><h3>Websites</h3><p>Fast, accessible sites that feel like your brand and are easy to update.</p></li>
+        <li><span class="n">03</span><h3>Motion</h3><p>Launch films, product animation and logo motion that make people stop scrolling.</p></li>
+        <li><span class="n">04</span><h3>Packaging</h3><p>Boxes, labels and shelf systems that stand out and stay practical.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block dark" id="work">
+    <div class="wrap">
+      <div class="sec-head"><div><span class="label">Selected work</span><h2>Recent projects</h2></div><p>A few things we made with people we like. Full case studies on request.</p></div>
+      <div class="work">
+        <a class="proj wide" href="#contact"><div class="thumb t1" role="img" aria-label="Abstract cover for Bluefin Audio"></div><div class="proj-meta"><h3>Bluefin Audio</h3><span>Brand identity, web</span></div></a>
+        <a class="proj narrow" href="#contact"><div class="thumb t2" role="img" aria-label="Wordmark for Mosswell Tea"></div><div class="proj-meta"><h3>Mosswell Tea</h3><span>Packaging</span></div></a>
+        <a class="proj narrow" href="#contact"><div class="thumb t3" role="img" aria-label="Abstract cover for Fieldnote"></div><div class="proj-meta"><h3>Fieldnote</h3><span>App, motion</span></div></a>
+        <a class="proj wide" href="#contact"><div class="thumb t4" role="img" aria-label="Abstract cover for Parallax Gallery"></div><div class="proj-meta"><h3>Parallax Gallery</h3><span>Website</span></div></a>
+        <a class="proj" href="#contact"><div class="thumb t5" role="img" aria-label="Abstract cover for Northbeam Architects"></div><div class="proj-meta"><h3>Northbeam Architects</h3><span>Brand identity</span></div></a>
+        <a class="proj" href="#contact"><div class="thumb t6" role="img" aria-label="Abstract cover for Ember and Oak"></div><div class="proj-meta"><h3>Ember &amp; Oak</h3><span>Campaign, motion</span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="process">
+    <div class="wrap">
+      <div class="sec-head"><div><span class="label">How we work</span><h2>Process</h2></div><p>Clear steps, honest timelines and no surprise invoices.</p></div>
+      <ol class="process">
+        <li><b>01</b><h3>Listen</h3><p>We meet your team, read everything and ask a lot of questions.</p></li>
+        <li><b>02</b><h3>Shape</h3><p>We find the core idea and test a few bold directions with you.</p></li>
+        <li><b>03</b><h3>Make</h3><p>We design, build and refine in short loops you can see each week.</p></li>
+        <li><b>04</b><h3>Launch</h3><p>We hand over tidy files, guides and stay close for the first months.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="team" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><span class="label">The people</span><h2>Team</h2></div><p>Four partners, a few close friends and one very calm studio dog.</p></div>
+      <div class="team">
+        <figure class="person"><div class="face f1" aria-hidden="true"></div><figcaption><b>Ines Halden</b><span>Creative director</span></figcaption></figure>
+        <figure class="person"><div class="face f2" aria-hidden="true"></div><figcaption><b>Ravi Okafor</b><span>Design lead</span></figcaption></figure>
+        <figure class="person"><div class="face f3" aria-hidden="true"></div><figcaption><b>Lena Brandt</b><span>Motion designer</span></figcaption></figure>
+        <figure class="person"><div class="face f4" aria-hidden="true"></div><figcaption><b>Sam Ito</b><span>Developer</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="clients" style="padding-top:0">
+    <div class="wrap">
+      <span class="label">Clients and kind words</span>
+      <div class="clients" aria-label="Client list">
+        <span>Bluefin</span><span>Mosswell</span><span>FIELDNOTE</span><span>Parallax</span><span>Northbeam</span><span>Ember &amp; Oak</span>
+      </div>
+      <div class="quotes">
+        <figure class="quote"><blockquote>"They found the idea we could not put into words. Our new brand feels like us, only braver."</blockquote><figcaption><b>Clara Voss</b>, founder of Mosswell Tea</figcaption></figure>
+        <figure class="quote"><blockquote>"Fast, thoughtful and fun to work with. Sign ups doubled in the first month after launch."</blockquote><figcaption><b>Dev Patel</b>, head of product at Fieldnote</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block dark contact" id="contact">
+    <div class="wrap">
+      <span class="label">Contact</span>
+      <h2>Got a project?<br><a href="mailto:hello@studiohalden.example">Say hello.</a></h2>
+      <div class="contact-grid">
+        <div>
+          <p>Tell us a little about what you are making. We reply within two working days.</p>
+          <p>Studio Halden<br>14 Foundry Lane, Riverside<br>hello@studiohalden.example</p>
+        </div>
+        <form action="#" onsubmit="event.preventDefault();var t=this.querySelector('.thanks');t.hidden=false;this.reset();t.focus();">
+          <label>Your name<input name="name" autocomplete="name" required></label>
+          <label>Email<input type="email" name="email" autocomplete="email" required></label>
+          <label>Budget<select name="budget"><option>Under $10k</option><option selected>$10k to $30k</option><option>$30k to $80k</option><option>$80k or more</option></select></label>
+          <label>About the project<textarea name="msg" required></textarea></label>
+          <div><button class="btn" type="submit">Send message</button></div>
+          <p class="thanks" role="status" tabindex="-1" hidden>Thank you. We will be in touch soon.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Studio Halden</span>
+    <ul><li><a href="#top">Instagram</a></li><li><a href="#top">Journal</a></li><li><a href="#top">Newsletter</a></li></ul>
+  </div>
+</footer>
+<script>
+(function(){
+  var b=document.getElementById('menubtn'),l=document.getElementById('navlinks');
+  b.addEventListener('click',function(){var o=l.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Close':'Menu';});
+  l.addEventListener('click',function(e){if(e.target.tagName==='A'){l.classList.remove('open');b.setAttribute('aria-expanded','false');b.textContent='Menu';}});
+})();
+</script>
+</body>
+</html>

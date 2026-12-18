@@ -1,0 +1,216 @@
+<!-- Device lab template: Minimal Portfolio. Edit: name and headline in the hero, project list (titles, years, roles, preview gradients), about text, contact email and links, colours and fonts in :root -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ari Novak | Product Designer</title>
+<meta name="description" content="Ari Novak is a product and visual designer who makes calm, useful software. Selected work, about and contact.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #111111;
+    --muted: #5c5c5c;
+    --line: #e6e6e3;
+    --soft: #f4f4f2;
+    --accent: #2a4de0;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --max: 1200px;
+    --pad: clamp(20px, 5vw, 64px);
+    --p1: linear-gradient(135deg, #ffd8c2 0%, #ff8f6b 55%, #e2483d 100%);
+    --p2: linear-gradient(160deg, #d9f0ff 0%, #8cc7ff 50%, #2a4de0 100%);
+    --p3: radial-gradient(circle at 30% 30%, #fff6c9 0%, #ffd35c 45%, #e09b16 100%);
+    --p4: linear-gradient(120deg, #e3f7e8 0%, #8fd6a6 50%, #1f8a5b 100%);
+    --p5: linear-gradient(200deg, #efe6ff 0%, #b89cff 50%, #5a37c8 100%);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px; z-index: 10; }
+  .skip:focus { left: 8px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  header { position: sticky; top: 0; background: rgba(255,255,255,0.92); backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px); z-index: 5; border-bottom: 1px solid transparent; }
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+  .logo { font-weight: 650; text-decoration: none; letter-spacing: -0.01em; display: inline-flex; align-items: center; min-height: 44px; }
+  nav ul { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; color: var(--muted); border-radius: 999px; }
+  nav a:hover { color: var(--ink); background: var(--soft); }
+
+  .hero { padding-top: clamp(64px, 14vw, 180px); padding-bottom: clamp(56px, 10vw, 120px); }
+  .eyebrow { color: var(--muted); font-size: 15px; margin: 0 0 24px; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #1f8a5b; box-shadow: 0 0 0 4px #e3f7e8; }
+  h1 { font-size: clamp(44px, 9vw, 128px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 700; margin: 0; max-width: 11ch; }
+  h1 .soft { color: var(--muted); }
+  .lede { max-width: 34ch; font-size: clamp(18px, 2vw, 22px); color: var(--muted); margin: 32px 0 0; }
+
+  section { padding: clamp(56px, 9vw, 120px) 0; }
+  .label { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 28px; font-weight: 600; }
+  h2 { font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 20px; }
+
+  .work { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); position: relative; }
+  .work li { border-bottom: 1px solid var(--line); }
+  .work a { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: baseline; padding: 28px 0; text-decoration: none; min-height: 44px; transition: padding .25s ease; }
+  .work .t { font-size: clamp(22px, 3.2vw, 40px); letter-spacing: -0.025em; font-weight: 600; line-height: 1.15; }
+  .work .m { color: var(--muted); font-size: 15px; white-space: nowrap; }
+  .work .d { grid-column: 1 / -1; color: var(--muted); font-size: 16px; max-width: 52ch; }
+  .work .thumb { display: none; }
+  .work a:hover .t { color: var(--accent); }
+  @media (hover: hover) and (min-width: 900px) {
+    .work a:hover { padding-left: 12px; }
+  }
+  .preview { position: fixed; width: 320px; height: 220px; border-radius: 18px; pointer-events: none; opacity: 0; transform: scale(.92) rotate(-2deg); transition: opacity .2s ease, transform .25s ease; z-index: 4; box-shadow: 0 30px 60px -20px rgba(0,0,0,.35); overflow: hidden; }
+  .preview.on { opacity: 1; transform: scale(1) rotate(-2deg); }
+  .preview::after { content: ""; position: absolute; inset: 22px; border-radius: 10px; background: rgba(255,255,255,.55); box-shadow: inset 0 18px 0 rgba(255,255,255,.6); }
+  @media (max-width: 899px), (hover: none) {
+    .preview { display: none; }
+    .work a { grid-template-columns: 96px 1fr; }
+    .work .thumb { display: block; grid-row: span 3; width: 96px; height: 72px; border-radius: 12px; align-self: start; }
+    .work .m { white-space: normal; }
+    .work .d { grid-column: 2; }
+  }
+  @media (max-width: 480px) {
+    .work a { grid-template-columns: 72px 1fr; gap: 6px 16px; padding: 22px 0; }
+    .work .thumb { width: 72px; height: 56px; }
+  }
+
+  .about { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .portrait { aspect-ratio: 4 / 5; border-radius: 24px; background: radial-gradient(circle at 50% 38%, #f6e3d6 0 18%, transparent 18.5%), radial-gradient(ellipse at 50% 92%, #2b2b2b 0 38%, transparent 38.5%), linear-gradient(180deg, #ecebe6, #d9d7cf); }
+  .about p { margin: 0 0 18px; font-size: 19px; }
+  .about p.muted { color: var(--muted); font-size: 17px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
+  .facts li { background: var(--soft); border-radius: 16px; padding: 18px; }
+  .facts b { display: block; font-size: 28px; letter-spacing: -0.02em; }
+  .facts span { color: var(--muted); font-size: 14px; }
+  @media (max-width: 760px) { .about { grid-template-columns: 1fr; } .portrait { max-width: 340px; } }
+  @media (max-width: 420px) { .facts { grid-template-columns: 1fr 1fr; } .facts li:last-child { grid-column: span 2; } }
+
+  .contact { background: var(--soft); border-radius: 32px; padding: clamp(32px, 6vw, 80px); }
+  .contact h2 { font-size: clamp(34px, 6vw, 72px); max-width: 14ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; text-decoration: none; font-weight: 600; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn:hover { opacity: .88; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 36px; max-width: 720px; }
+  form .full { grid-column: 1 / -1; }
+  label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  input, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid #c9c9c4; border-radius: 14px; padding: 12px 14px; min-height: 48px; }
+  textarea { min-height: 120px; resize: vertical; }
+  .thanks { margin: 8px 0 0; color: #1f6b47; font-weight: 600; min-height: 1.5em; }
+  @media (max-width: 560px) { form { grid-template-columns: 1fr; } }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; flex-wrap: wrap; }
+  footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+
+  @media (max-width: 560px) {
+    nav a { padding: 0 10px; font-size: 15px; }
+    .logo span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="Ari Novak, home">Ari Novak<span>&nbsp;· Design</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero" id="top">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Open to new projects from March</p>
+    <h1>I design calm software <span class="soft">for busy people.</span></h1>
+    <p class="lede">Product and visual designer. Ten years of apps, brands and tools that feel quiet and work hard.</p>
+  </div>
+
+  <section id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <h2 class="label" id="work-h">Selected work</h2>
+      <ul class="work">
+        <li><a href="#contact" data-p="var(--p1)"><span class="thumb" style="background:var(--p1)" aria-hidden="true"></span><span class="t">Harbor, a banking app</span><span class="m">2026 · Lead designer</span><span class="d">A money app that explains itself. Onboarding time fell by half.</span></a></li>
+        <li><a href="#contact" data-p="var(--p2)"><span class="thumb" style="background:var(--p2)" aria-hidden="true"></span><span class="t">Tidepool weather</span><span class="m">2025 · Product and brand</span><span class="d">Forecasts as simple sentences, with a type system built for glanceable reading.</span></a></li>
+        <li><a href="#contact" data-p="var(--p3)"><span class="thumb" style="background:var(--p3)" aria-hidden="true"></span><span class="t">Lumen studio identity</span><span class="m">2024 · Visual identity</span><span class="d">A flexible mark and colour system for a lighting studio.</span></a></li>
+        <li><a href="#contact" data-p="var(--p4)"><span class="thumb" style="background:var(--p4)" aria-hidden="true"></span><span class="t">Fieldnote for teams</span><span class="m">2023 · Design system</span><span class="d">Forty components, one voice. Shipped across web, iOS and Android.</span></a></li>
+        <li><a href="#contact" data-p="var(--p5)"><span class="thumb" style="background:var(--p5)" aria-hidden="true"></span><span class="t">Orbit reading app</span><span class="m">2022 · Interaction design</span><span class="d">A reading queue that rewards finishing, not hoarding.</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="about" aria-labelledby="about-h">
+    <div class="wrap about">
+      <div class="portrait" role="img" aria-label="Portrait placeholder"></div>
+      <div>
+        <p class="label">About</p>
+        <h2 id="about-h">Clear thinking, then clear pixels.</h2>
+        <p>I help small teams find the simplest version of their product. Then I make it look and feel finished.</p>
+        <p class="muted">Before going independent I led design at two startups and a public radio network. I live in Lisbon and work with teams in every time zone.</p>
+        <ul class="facts">
+          <li><b>10 yrs</b><span>Designing products</span></li>
+          <li><b>40+</b><span>Launches shipped</span></li>
+          <li><b>3</b><span>Design awards</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-h">
+    <div class="wrap">
+      <div class="contact">
+        <p class="label">Contact</p>
+        <h2 id="contact-h">Have a project in mind? Let's talk.</h2>
+        <div class="actions">
+          <a class="btn" href="mailto:hello@example.com">hello@example.com</a>
+          <a class="btn ghost" href="#work">See the work</a>
+        </div>
+        <form action="#" onsubmit="event.preventDefault(); this.reset(); document.getElementById('thanks').textContent = 'Thank you. I will reply within two days.';">
+          <div><label for="n">Name</label><input id="n" name="name" autocomplete="name" required></div>
+          <div><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" required></div>
+          <div class="full"><label for="m">Project</label><textarea id="m" name="message" required></textarea></div>
+          <div class="full"><button class="btn" type="submit">Send message</button><p class="thanks" id="thanks" role="status"></p></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Ari Novak</span>
+    <ul>
+      <li><a href="#top">Dribbble</a></li>
+      <li><a href="#top">LinkedIn</a></li>
+      <li><a href="#top">Read.cv</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="preview" id="preview" aria-hidden="true"></div>
+<script>
+  (function () {
+    var pv = document.getElementById('preview');
+    if (!pv || !window.matchMedia('(hover: hover) and (min-width: 900px)').matches) return;
+    document.querySelectorAll('.work a').forEach(function (a) {
+      a.addEventListener('mouseenter', function () { pv.style.background = a.getAttribute('data-p'); pv.classList.add('on'); });
+      a.addEventListener('mouseleave', function () { pv.classList.remove('on'); });
+      a.addEventListener('mousemove', function (e) {
+        var x = Math.min(e.clientX + 24, window.innerWidth - 340);
+        pv.style.left = x + 'px'; pv.style.top = (e.clientY - 110) + 'px';
+      });
+    });
+  })();
+</script>
+</body>
+</html>

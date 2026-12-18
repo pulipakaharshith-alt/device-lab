@@ -1,0 +1,226 @@
+<!-- Device lab template: Photography Portfolio. Edit: name and tagline, gallery items (replace each .shot background with a real image, set data-cat and captions), filter categories, bio, booking packages and contact email, colours and fonts in :root -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sela Okonkwo-Hart | Photographer</title>
+<meta name="description" content="Sela Okonkwo-Hart photographs landscapes, people and cities in natural light. Gallery, bio and booking.">
+<style>
+  :root {
+    --bg: #f4f1ec;
+    --ink: #1d1b18;
+    --muted: #655f56;
+    --line: #ddd6cb;
+    --card: #fbf9f5;
+    --accent: #a3481f;
+    --on-accent: #ffffff;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --max: 1400px;
+    --pad: clamp(16px, 4vw, 48px);
+    --gap: clamp(10px, 1.4vw, 18px);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 8px; z-index: 30; }
+  .skip:focus { left: 8px; }
+
+  header { position: sticky; top: 0; z-index: 10; background: rgba(244,241,236,.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .bar { display: flex; justify-content: space-between; align-items: center; min-height: 64px; gap: 12px; }
+  .logo { text-decoration: none; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; }
+  nav ul { list-style: none; display: flex; margin: 0; padding: 0; gap: 2px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; color: var(--muted); font-size: 15px; }
+  nav a:hover { color: var(--ink); }
+  nav a.book { background: var(--ink); color: #fff; border-radius: 999px; padding: 0 18px; margin-left: 6px; }
+  nav a.book:hover { background: var(--accent); }
+  @media (max-width: 560px) { nav li.hide-sm { display: none; } }
+
+  .intro { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: end; padding: clamp(40px, 8vw, 96px) 0 clamp(28px, 4vw, 48px); }
+  h1 { font-size: clamp(40px, 7.5vw, 104px); line-height: .95; letter-spacing: -0.04em; margin: 0; font-weight: 700; }
+  h1 i { font-style: italic; font-weight: 400; color: var(--accent); }
+  .intro p { color: var(--muted); margin: 0; max-width: 40ch; font-size: 18px; }
+  @media (max-width: 760px) { .intro { grid-template-columns: 1fr; gap: 20px; } }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 24px; padding: 0; list-style: none; }
+  .filters button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 500 15px var(--font); cursor: pointer; }
+  .filters button:hover { border-color: var(--ink); }
+  .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  .gallery { columns: 3; column-gap: var(--gap); }
+  @media (max-width: 1000px) { .gallery { columns: 2; } }
+  @media (max-width: 480px) { .shot .cap { font-size: 13px; padding: 28px 10px 8px; } }
+  .shot { display: block; width: 100%; break-inside: avoid; margin: 0 0 var(--gap); border: 0; padding: 0; cursor: zoom-in; border-radius: 6px; overflow: hidden; position: relative; background: none; font: inherit; text-align: left; }
+  .shot .img { display: block; width: 100%; transition: transform .5s ease; }
+  .shot:hover .img { transform: scale(1.03); }
+  .shot .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 16px 14px; color: #fff; font-size: 15px; background: linear-gradient(transparent, rgba(0,0,0,.72)); opacity: 0; transition: opacity .25s; }
+  .shot:hover .cap, .shot:focus-visible .cap { opacity: 1; }
+  @media (hover: none) { .shot .cap { opacity: 1; } }
+  .shot[hidden] { display: none; }
+  .r-tall { aspect-ratio: 3 / 4; } .r-wide { aspect-ratio: 4 / 3; } .r-sq { aspect-ratio: 1; } .r-pano { aspect-ratio: 16 / 9; }
+
+  /* Image placeholders. Replace with background-image: url(...) or <img>. */
+  .p-dune { background: radial-gradient(ellipse 120% 60% at 30% 100%, #b8642c 0 40%, transparent 41%), radial-gradient(ellipse 120% 55% at 90% 100%, #d98a45 0 45%, transparent 46%), radial-gradient(circle at 72% 30%, #fff4d6 0 6%, transparent 7%), linear-gradient(180deg, #f7c98b, #f09a6a 60%, #d9784f); }
+  .p-sea { background: radial-gradient(ellipse 80% 8% at 50% 58%, rgba(255,255,255,.5), transparent 70%), linear-gradient(180deg, #c7dceb 0 55%, #4f7e9a 56%, #23465c 100%); }
+  .p-portrait { background: radial-gradient(circle at 50% 38%, #7a4b35 0 15%, transparent 15.5%), radial-gradient(ellipse 34% 26% at 50% 100%, #2a2522 0 98%, transparent 100%), radial-gradient(circle at 30% 20%, #e7d7c3, #b9a58d 70%); }
+  .p-city { background: #2b2f5a url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='xMidYMax slice'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232b2f5a'/><stop offset='.7' stop-color='%236b4a7a'/><stop offset='1' stop-color='%23c46e6a'/></linearGradient><pattern id='w' width='12' height='14' patternUnits='userSpaceOnUse'><rect x='3' y='3' width='4' height='6' fill='%23ffd678' opacity='.8'/></pattern></defs><rect width='400' height='300' fill='url(%23s)'/><g fill='%23141b2d'><rect x='0' y='150' width='70' height='150'/><rect x='80' y='90' width='60' height='210'/><rect x='150' y='130' width='50' height='170'/><rect x='210' y='60' width='70' height='240'/><rect x='290' y='120' width='50' height='180'/><rect x='348' y='100' width='60' height='200'/></g><g fill='url(%23w)'><rect x='6' y='160' width='58' height='130'/><rect x='86' y='100' width='48' height='190'/><rect x='216' y='70' width='58' height='220'/><rect x='354' y='110' width='46' height='180'/></g><rect y='292' width='400' height='8' fill='%230b0f1a'/></svg>") center bottom / cover no-repeat; }
+  .p-forest { background: radial-gradient(ellipse 18% 60% at 20% 100%, #1f3b2a 0 98%, transparent 100%), radial-gradient(ellipse 16% 70% at 48% 100%, #274a34 0 98%, transparent 100%), radial-gradient(ellipse 20% 55% at 80% 100%, #1a3324 0 98%, transparent 100%), linear-gradient(180deg, #dfe9d8, #9fb89a 60%, #5e7d5d); }
+  .p-snow { background: linear-gradient(160deg, transparent 0 55%, #fff 55.5%), linear-gradient(200deg, transparent 0 48%, #e9eef3 48.5%), linear-gradient(180deg, #8fb2d4, #d6e3ef); }
+  .p-studio { background: radial-gradient(circle at 60% 42%, #d7a487 0 14%, transparent 14.5%), radial-gradient(ellipse 30% 22% at 60% 100%, #c9b49a 0 98%, transparent 100%), linear-gradient(120deg, #1d1b18, #3a342d); }
+  .p-market { background: repeating-linear-gradient(90deg, #d84f3a 0 30px, #f2e2c4 30px 60px) 0 0 / 100% 22% no-repeat, radial-gradient(circle at 25% 70%, #f2b134 0 10%, transparent 10.5%), radial-gradient(circle at 55% 75%, #7aa63c 0 11%, transparent 11.5%), radial-gradient(circle at 80% 68%, #c73b2a 0 9%, transparent 9.5%), linear-gradient(180deg, #e9d6b5, #b88a5a); }
+  .p-wedding { background: radial-gradient(circle at 40% 45%, #fff 0 12%, transparent 12.5%), radial-gradient(circle at 60% 45%, #2a2a2a 0 11%, transparent 11.5%), radial-gradient(circle at 50% 20%, rgba(255,255,255,.7), transparent 50%), linear-gradient(180deg, #f3e4d6, #d9b8a0); }
+
+  section { padding: clamp(56px, 8vw, 110px) 0; }
+  h2 { font-size: clamp(28px, 4vw, 48px); letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 20px; }
+  .bio { display: grid; grid-template-columns: minmax(0, 440px) 1fr; gap: clamp(28px, 6vw, 80px); align-items: center; }
+  .bio .p-portrait { aspect-ratio: 4 / 5; border-radius: 6px; }
+  .bio p { color: var(--muted); max-width: 46ch; }
+  .clients { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 24px 0 0; padding: 0; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 13px; }
+  @media (max-width: 760px) { .bio { grid-template-columns: 1fr; } .bio .p-portrait { max-width: 260px; } }
+
+  .book { background: var(--ink); color: #fff; }
+  .book .muted { color: #cfc8bd; }
+  .packages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 32px 0 40px; list-style: none; padding: 0; }
+  .packages li { border: 1px solid #3b3731; border-radius: 12px; padding: 22px; }
+  .packages b { display: block; font-size: 20px; margin-bottom: 4px; }
+  .packages .price { color: #f0b48f; font-size: 15px; font-weight: 600; }
+  .packages p { margin: 10px 0 0; color: #cfc8bd; font-size: 15px; }
+  @media (max-width: 700px) { .packages { grid-template-columns: 1fr; } }
+  form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  form .full { grid-column: 1 / -1; }
+  label { display: block; font-size: 14px; color: #cfc8bd; margin-bottom: 6px; }
+  input, select, textarea { width: 100%; font: inherit; color: #fff; background: #2a2723; border: 1px solid #4a453e; border-radius: 10px; padding: 12px 14px; min-height: 48px; }
+  textarea { min-height: 110px; resize: vertical; }
+  .btn { min-height: 48px; padding: 0 26px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font: 600 16px var(--font); cursor: pointer; }
+  .btn:hover { filter: brightness(1.1); }
+  .thanks { color: #f0b48f; font-weight: 600; margin: 10px 0 0; min-height: 1.5em; }
+  @media (max-width: 700px) { form { grid-template-columns: 1fr; } }
+
+  footer { background: var(--ink); color: #cfc8bd; border-top: 1px solid #3b3731; padding: 24px 0 36px; font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center; }
+  footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; text-decoration: none; }
+  footer a:hover { color: #fff; }
+
+  dialog { border: 0; padding: 0; background: transparent; max-width: min(92vw, 1100px); width: 100%; }
+  dialog::backdrop { background: rgba(20,18,16,.9); }
+  dialog .frame { width: 100%; max-height: 80vh; border-radius: 6px; }
+  dialog .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; color: #fff; }
+  dialog button { min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; font: 600 15px var(--font); cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top">Sela O. Hart</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#work">Work</a></li>
+        <li class="hide-sm"><a href="#about">About</a></li>
+        <li><a class="book" href="#booking">Book</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap" id="top">
+    <div class="intro">
+      <h1>Light, people and <i>quiet places.</i></h1>
+      <p>I am Sela Okonkwo-Hart, a photographer based in Cape Town. I shoot landscapes, portraits and weddings, always in natural light.</p>
+    </div>
+
+    <section id="work" aria-labelledby="work-h" style="padding-top:0">
+      <h2 id="work-h" style="position:absolute;left:-999px">Gallery</h2>
+      <ul class="filters" aria-label="Filter gallery">
+        <li><button type="button" data-f="all" aria-pressed="true">All</button></li>
+        <li><button type="button" data-f="landscape" aria-pressed="false">Landscape</button></li>
+        <li><button type="button" data-f="portrait" aria-pressed="false">Portrait</button></li>
+        <li><button type="button" data-f="city" aria-pressed="false">City</button></li>
+        <li><button type="button" data-f="wedding" aria-pressed="false">Wedding</button></li>
+      </ul>
+      <div class="gallery">
+        <button class="shot" type="button" data-cat="landscape"><span class="img p-dune r-tall"></span><span class="cap">Dunes at first light, Namibia</span></button>
+        <button class="shot" type="button" data-cat="portrait"><span class="img p-portrait r-sq"></span><span class="cap">Thandi, Woodstock</span></button>
+        <button class="shot" type="button" data-cat="city"><span class="img p-city r-wide"></span><span class="cap">Long Street after rain</span></button>
+        <button class="shot" type="button" data-cat="landscape"><span class="img p-sea r-wide"></span><span class="cap">Still water, Kommetjie</span></button>
+        <button class="shot" type="button" data-cat="wedding"><span class="img p-wedding r-tall"></span><span class="cap">Amara and Leo, Franschhoek</span></button>
+        <button class="shot" type="button" data-cat="landscape"><span class="img p-forest r-tall"></span><span class="cap">Knysna forest walk</span></button>
+        <button class="shot" type="button" data-cat="portrait"><span class="img p-studio r-tall"></span><span class="cap">Studio session, window light</span></button>
+        <button class="shot" type="button" data-cat="city"><span class="img p-market r-sq"></span><span class="cap">Saturday market colours</span></button>
+        <button class="shot" type="button" data-cat="landscape"><span class="img p-snow r-pano"></span><span class="cap">Cederberg in July</span></button>
+      </div>
+    </section>
+  </div>
+
+  <section id="about" aria-labelledby="about-h">
+    <div class="wrap bio">
+      <div class="p-portrait" role="img" aria-label="Portrait placeholder"></div>
+      <div>
+        <h2 id="about-h">Hi, I'm Sela.</h2>
+        <p>I started with a borrowed film camera at fifteen. Twelve years later I still chase the same thing: the honest moment just before people pose.</p>
+        <p>I work slowly, use little gear, and deliver edited galleries within two weeks.</p>
+        <ul class="clients" aria-label="Selected clients"><li>Tidewater Magazine</li><li>Kloof Hotels</li><li>Outbound Journal</li><li>Saltpan Studio</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="book" id="booking" aria-labelledby="book-h">
+    <div class="wrap">
+      <h2 id="book-h">Book a shoot</h2>
+      <p class="muted">Tell me what you have in mind. I reply with dates and a simple quote.</p>
+      <ul class="packages">
+        <li><b>Portrait</b><span class="price">From $350</span><p>Two hours, one location, 30 edited images.</p></li>
+        <li><b>Wedding</b><span class="price">From $2,400</span><p>Full day, two photographers, online gallery.</p></li>
+        <li><b>Editorial</b><span class="price">Quote on request</span><p>Travel and brand stories for print or web.</p></li>
+      </ul>
+      <form action="#" onsubmit="event.preventDefault(); this.reset(); document.getElementById('thanks').textContent = 'Thank you. I will be in touch within two days.';">
+        <div><label for="n">Name</label><input id="n" name="name" autocomplete="name" required></div>
+        <div><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" required></div>
+        <div><label for="t">Type of shoot</label><select id="t" name="type"><option>Portrait</option><option>Wedding</option><option>Editorial</option><option>Something else</option></select></div>
+        <div class="full"><label for="m">Date, place and ideas</label><textarea id="m" name="message"></textarea></div>
+        <div class="full"><button class="btn" type="submit">Request booking</button><p class="thanks" id="thanks" role="status"></p></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Sela Okonkwo-Hart</span><span><a href="mailto:studio@example.com">studio@example.com</a><a href="#top">Instagram</a></span></div>
+</footer>
+
+<dialog id="lightbox" aria-label="Photo viewer">
+  <div class="frame" id="lb-frame"></div>
+  <div class="row"><span id="lb-cap"></span><button type="button" id="lb-close">Close</button></div>
+</dialog>
+
+<script>
+  (function () {
+    var btns = document.querySelectorAll('.filters button'), shots = document.querySelectorAll('.shot');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-f');
+        btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        shots.forEach(function (s) { s.hidden = !(f === 'all' || s.getAttribute('data-cat') === f); });
+      });
+    });
+    var lb = document.getElementById('lightbox'), fr = document.getElementById('lb-frame'), cap = document.getElementById('lb-cap');
+    if (!lb.showModal) return;
+    shots.forEach(function (s) {
+      s.addEventListener('click', function () {
+        var img = s.querySelector('.img');
+        fr.className = 'frame ' + img.className.replace('img', '');
+        cap.textContent = s.querySelector('.cap').textContent;
+        lb.showModal();
+      });
+    });
+    document.getElementById('lb-close').addEventListener('click', function () { lb.close(); });
+    lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+  })();
+</script>
+</body>
+</html>

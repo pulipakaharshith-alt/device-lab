@@ -1,0 +1,15 @@
+{
+  "note": "Starting points for a new website. Each is one self-contained index.html (no fonts, images or scripts from the internet). Original designs; edit freely.",
+  "templates": [
+    { "id": "portfolio-minimal", "kind": "portfolio", "name": "Minimal", "for": "Designers and creatives", "about": "Big headline, lots of white space, a clean list of projects." },
+    { "id": "portfolio-developer", "kind": "portfolio", "name": "Developer", "for": "Software engineers", "about": "Dark, with projects, tech tags, experience and open source." },
+    { "id": "portfolio-photo", "kind": "portfolio", "name": "Photographer", "for": "Photographers and artists", "about": "Picture-first gallery with category filters and booking." },
+    { "id": "portfolio-writer", "kind": "portfolio", "name": "Writer", "for": "Writers and journalists", "about": "Editorial style, selected articles and a newsletter sign-up." },
+    { "id": "portfolio-casestudy", "kind": "portfolio", "name": "Case studies", "for": "Product and UX designers", "about": "Three case studies with problem, role and results, plus testimonials." },
+    { "id": "site-saas", "kind": "website", "name": "Software product", "for": "Apps and startups", "about": "Hero, features, how it works, pricing with a yearly switch, FAQ." },
+    { "id": "site-cafe", "kind": "website", "name": "Café or local shop", "for": "Local businesses", "about": "Menu with prices, opening hours, location and a booking form." },
+    { "id": "site-app", "kind": "website", "name": "Mobile app launch", "for": "iPhone and Android apps", "about": "Phone mockup, features, reviews and download buttons." },
+    { "id": "site-studio", "kind": "website", "name": "Studio or agency", "for": "Agencies and freelancers", "about": "Bold type, services, selected work, process, team and contact." },
+    { "id": "site-event", "kind": "website", "name": "Event", "for": "Conferences, meetups and launches", "about": "Countdown, speakers, schedule by day, tickets and FAQ." }
+  ]
+}

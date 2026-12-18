@@ -1,0 +1,34 @@
+name: Bug report
+description: Something in Device lab does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Screenshots help a lot.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options: [Website preview, Click to change, Steps, Push to GitHub, Templates, iPhone, Android, Watching from a phone, Setup window, Connecting an AI, Something else]
+    validations:
+      required: true
+  - type: input
+    id: ai
+    attributes:
+      label: Which AI
+      placeholder: Claude Code, Codex, Cursor, Antigravity…
+  - type: input
+    id: mac
+    attributes:
+      label: Mac and macOS version
+      placeholder: MacBook Air M2, macOS 27.1
+  - type: textarea
+    id: logs
+    attributes:
+      label: Activity feed or error text
+      description: Copy the last lines from the wall's Activity panel, or the error you saw. Remove anything private first.
+      render: text

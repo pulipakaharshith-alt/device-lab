@@ -140,6 +140,17 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI
 .modal{position:fixed;inset:0;z-index:30;background:rgba(0,20,16,.55);display:grid;place-items:center;padding:16px}
 .modal>div{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);color:var(--ink);border-radius:18px;padding:22px}
 .modal h2{font-size:24px;margin-bottom:6px}
+.modal.tpl>div{width:min(1100px,100%)}
+#tplKinds{margin-bottom:14px}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:14px}
+.tcard{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:14px;padding:10px}
+.tthumb{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.tthumb iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;pointer-events:none}
+.tcard b{font-size:16px}.tcard small{color:var(--mute);font-size:13px}
+.tcard .tbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.tcard .tbtns .btn{min-height:44px}
+.modal .seg{background:var(--card);border-radius:12px;padding:4px;display:inline-flex;gap:4px;margin-bottom:14px}.modal .seg button{color:var(--mute);min-height:44px}.modal .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.modal .btn.tint{background:light-dark(#e4ebfa,#1f2a4a);color:light-dark(#1a3fa8,#cfe0ff);font-weight:600}
+.tplerr{color:light-dark(#b4231a,#ff9b8f)!important;font-weight:600}
 .modal p{color:var(--mute);margin:0 0 14px}
 .agents{display:grid;gap:10px;margin-bottom:16px}
 .ag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card)}
@@ -276,6 +287,15 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI
   <div class="chips" id="chips"></div>
   <div class="row"><button class="btn ghost" id="popCancel" type="button">Cancel</button><button class="btn dark" id="popSend" type="button">Ask AI to change it</button></div>
 </div>
+
+<div class="modal tpl" id="tplDlg" hidden role="dialog" aria-labelledby="tplTitle"><div>
+  <h2 id="tplTitle">Templates</h2>
+  <p id="tplIntro">Original starting points. Pick one and your AI makes it yours: your name, words, colours and sections.</p>
+  <div class="seg" role="group" aria-label="Kind of template" id="tplKinds"><button type="button" data-tpl-kind="portfolio" aria-pressed="true">Portfolios</button><button type="button" data-tpl-kind="website" aria-pressed="false">Websites</button></div>
+  <p class="tplerr" id="tplErr" hidden></p>
+  <div class="tplgrid" id="tplGrid"></div>
+  <div class="row"><button class="btn ghost" id="tplClose" type="button">Close</button></div>
+</div></div>
 
 <div class="modal" id="agentDlg" hidden role="dialog" aria-labelledby="agentTitle"><div>
   <h2 id="agentTitle">Switch AI, keep the context</h2>
@@ -499,21 +519,74 @@ function emptyState(p) {
 /* ---------- website preview ---------- */
 const WVIEWS = {desktop:{w:1440, h:900, n:'Desktop'}, tablet:{w:834, h:1194, n:'Tablet'}, phone:{w:390, h:844, n:'Phone'}};
 const webViews = () => st.webView === 'all' ? ['desktop', 'tablet', 'phone'] : [st.webView];
-const webSrc = () => st.live ? (st.web && st.web.state === 'running' && st.web.url ? st.web.url + '/' : null) : (st.webStage ? 'demo' : null);
+const webSrc = () => st.live ? (st.web && st.web.state === 'running' && st.web.url ? st.web.url + '/' : null) : (st.webTpl ? st.webTpl.url : st.webStage ? 'demo' : null);
 function webTool() {
   const seg = '<div class="seg" role="group" aria-label="Screen width">' + ['all', 'desktop', 'tablet', 'phone'].map(v =>
     '<button type="button" data-wview="' + v + '" aria-pressed="' + (st.webView === v) + '">' + (v === 'all' ? 'All widths' : WVIEWS[v].n) + '</button>').join('') + '</div>';
   const src = webSrc();
-  let extra = '';
+  let extra = '<button class="btn tint" type="button" data-tpl-open>Templates</button>';
   if (src) extra += '<button class="btn tint" type="button" id="webReload">Reload</button>';
+  if (!st.live && st.webTpl) extra += '<button class="btn tint" type="button" id="tplBack">Back to the demo</button>';
   if (src && st.live) extra += '<a class="btn tint" style="display:inline-flex;align-items:center;text-decoration:none" href="' + esc(st.web.url) + '/" target="_blank" rel="noopener">Open in browser</a>' +
     '<button class="btn tint" type="button" data-wphone="ios">Show on iPhone</button><button class="btn tint" type="button" data-wphone="android">Show on Android</button>';
   const w = st.web || {};
-  const note = !st.live ? 'Demo: watch an AI build a website. In Edit mode, click any part of it to ask for a change.'
+  const note = !st.live ? (st.webTpl ? 'Template: ' + st.webTpl.name + '. On your Mac, your AI starts your site from it and makes it yours.' : 'Demo: watch an AI build a website. In Edit mode, click any part of it to ask for a change.')
     : w.state === 'running' ? (w.errors ? w.errors + ' error' + (w.errors > 1 ? 's' : '') + ' in the page. Your AI can read them with website_logs.' : 'Live. Every save shows here at once, at every width.')
     : '';
   return '<div class="wtool">' + seg + extra + (note ? '<p class="wnote' + (w.errors && st.live ? ' bad' : '') + '">' + esc(note) + '</p>' : '') + '</div>';
 }
+/* ---------- templates ---------- */
+const tplBase = () => {
+  if (st.live) return '/templates/';
+  const p = location.pathname;
+  return (/\.html$/.test(p) ? p.replace(/[^/]*$/, '') : p.replace(/\/?$/, '/')) + 'templates/';
+};
+st.tplKind = 'portfolio';
+async function tplList() {
+  if (st.tpls) return st.tpls;
+  try {
+    const r = st.live ? await api('/api/templates') : await (await fetch(tplBase() + 'index.json')).json();
+    st.tpls = (r && r.templates) || [];
+  } catch (_) { st.tpls = []; }
+  return st.tpls;
+}
+async function openTemplates() {
+  $('#tplErr').hidden = true;
+  $('#tplDlg').hidden = false;
+  drawTemplates(await tplList());
+}
+function drawTemplates(list) {
+  document.querySelectorAll('[data-tpl-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tplKind === st.tplKind)));
+  const items = list.filter(t => t.kind === st.tplKind);
+  $('#tplGrid').innerHTML = items.length ? items.map(t => '<div class="tcard"><div class="tthumb"><iframe loading="lazy" tabindex="-1" aria-hidden="true" src="' + esc(tplBase() + t.id + '/') + '"></iframe></div>' +
+    '<b>' + esc(t.name) + '</b><small>' + esc(t.for) + '. ' + esc(t.about) + '</small><div class="tbtns">' +
+    '<button class="btn tint" type="button" data-tpl-preview="' + esc(t.id) + '">' + (st.live ? 'Preview' : 'See it at every width') + '</button>' +
+    (st.live ? '<button class="btn dark" type="button" data-tpl-use="' + esc(t.id) + '">Use this template</button>' : '') + '</div></div>').join('')
+    : '<p>No templates found.</p>';
+  requestAnimationFrame(() => document.querySelectorAll('.tthumb').forEach(th => { const f = th.querySelector('iframe'); f.style.transform = 'scale(' + (th.clientWidth / 1440) + ')'; }));
+}
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-tpl-open]')) return openTemplates();
+  if (e.target.id === 'tplClose') { $('#tplDlg').hidden = true; return; }
+  if (e.target.id === 'tplBack') { st.webTpl = null; renderWeb(); return; }
+  const k = e.target.closest('[data-tpl-kind]'); if (k) { st.tplKind = k.dataset.tplKind; drawTemplates(await tplList()); return; }
+  const pv = e.target.closest('[data-tpl-preview]');
+  if (pv) {
+    const t = (await tplList()).find(x => x.id === pv.dataset.tplPreview);
+    if (st.live) { window.open(tplBase() + t.id + '/', '_blank', 'noopener'); return; }
+    st.webTpl = {id:t.id, name:t.name, url:tplBase() + t.id + '/'}; $('#tplDlg').hidden = true; st.plat = 'web';
+    document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.p === 'web')));
+    render(); return;
+  }
+  const u = e.target.closest('[data-tpl-use]');
+  if (u) {
+    u.disabled = true; u.textContent = 'Starting…';
+    const r = await api('/api/templates/use', {id:u.dataset.tplUse});
+    if (r && r.ok) { $('#tplDlg').hidden = true; log('ok', 'Started from the ' + r.template.name + ' template. Ask your AI to make it yours.', 'You'); refresh(); }
+    else { $('#tplErr').textContent = (r && r.error) || 'Could not use that template.'; $('#tplErr').hidden = false; u.disabled = false; u.textContent = 'Use this template'; }
+  }
+});
+
 const IDEAS = ['A landing page for my product, with a sign-up form', 'A personal site with my links and a short bio', 'A one-page portfolio with my best work'];
 function webEmpty() {
   const w = st.web || {};
@@ -524,8 +597,8 @@ function webEmpty() {
   else if (w.isSite) b = '<button class="btn" type="button" id="webStart">Start website</button>';
   else {
     h = 'Build a website and watch it appear';
-    p = 'Tell your AI what you want. It builds here and the site shows at desktop, tablet and phone widths as it goes. Try one:';
-    b = '<div class="ideas">' + IDEAS.map(t => '<button class="btn" type="button" data-idea="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>';
+    p = 'Start from a template, or tell your AI what you want. It builds here and the site shows at desktop, tablet and phone widths as it goes.';
+    b = '<div class="ideas"><button class="btn dark" type="button" data-tpl-open>Start from a template</button>' + IDEAS.map(t => '<button class="btn" type="button" data-idea="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>';
   }
   return '<div class="empty"><h2>' + esc(h) + '</h2><p>' + esc(p) + '</p>' + b + '</div>';
 }
