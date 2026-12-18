@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-14
+    runs-on: macos-latest
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
       SIGNED: ${{ secrets.CSC_LINK != '' }}
