@@ -1,6 +1,6 @@
 // Device lab for Mac: one window with the setup checklist, your app folder, AI connections and the phone link.
 // Runs the helper as a child process with this app's own runtime, so users never need Node or a terminal.
-import { app, BrowserWindow, clipboard, dialog, ipcMain, powerMonitor, safeStorage, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, powerMonitor, safeStorage, shell } from 'electron';
 import { execFile, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -225,7 +225,7 @@ ipcMain.handle('open', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExt
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 980, height: 820, minWidth: 420, title: 'Device lab', backgroundColor: '#00463c',
+    width: 980, height: 820, minWidth: 420, title: 'Device lab', backgroundColor: nativeTheme.shouldUseDarkColors ? '#0a0c14' : '#ffffff',
     webPreferences: { preload: join(HERE, 'preload.cjs'), contextIsolation: true, sandbox: true },
   });
   // Links from the setup window (GitHub sign-in page) open in the user's browser, never inside the app.
@@ -235,11 +235,62 @@ function createWindow() {
 
 function openWall() {
   if (wall && !wall.isDestroyed()) { wall.focus(); return; }
-  wall = new BrowserWindow({ width: 1400, height: 900, title: 'Device lab', backgroundColor: '#00463c' });
+  wall = new BrowserWindow({ width: 1400, height: 900, minWidth: 420, title: 'Device lab', backgroundColor: '#070810' });
+  // "Open in browser", template previews and other links go to the user's browser, like any Mac app.
+  wall.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   wall.loadURL(BASE);
 }
 
+// The Mac menu bar: the standard menus every Mac app has, plus Device lab's own.
+const SITE = 'https://findvyb.com/devicelab';
+const REPO = 'https://github.com/pulipakaharshith-alt/device-lab';
+function showSetup() { if (!win || win.isDestroyed()) createWindow(); else { win.show(); win.focus(); } }
+function buildMenu() {
+  app.setAboutPanelOptions({
+    applicationName: 'Device Lab', applicationVersion: app.getVersion(), version: '',
+    copyright: 'Copyright (c) 2026 UNYFO, Inc. Made by VYB.', website: SITE,
+    credits: 'Watch your AI build your website live, at every screen size.',
+  });
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    { label: app.name, submenu: [
+      { role: 'about', label: 'About Device Lab' },
+      { type: 'separator' },
+      { label: 'Settings…', accelerator: 'Cmd+,', click: showSetup },
+      { type: 'separator' },
+      { role: 'services' },
+      { type: 'separator' },
+      { role: 'hide', label: 'Hide Device Lab' }, { role: 'hideOthers' }, { role: 'unhide' },
+      { type: 'separator' },
+      { role: 'quit', label: 'Quit Device Lab' },
+    ] },
+    { label: 'File', submenu: [
+      { label: 'Open Device Wall', accelerator: 'Cmd+Shift+W', click: () => openWall() },
+      { label: 'Setup and Projects', accelerator: 'Cmd+Shift+P', click: showSetup },
+      { type: 'separator' },
+      { role: 'close' },
+    ] },
+    { role: 'editMenu' },
+    { label: 'View', submenu: [
+      { role: 'reload' },
+      ...(app.isPackaged ? [] : [{ role: 'toggleDevTools' }]),
+      { type: 'separator' },
+      { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' },
+      { type: 'separator' },
+      { role: 'togglefullscreen' },
+    ] },
+    { role: 'windowMenu' },
+    { role: 'help', submenu: [
+      { label: 'Device Lab Website', click: () => shell.openExternal(SITE) },
+      { label: 'Guide', click: () => shell.openExternal(REPO + '/blob/main/docs/GUIDE.md') },
+      { label: 'Report a Problem', click: () => shell.openExternal(REPO + '/issues/new/choose') },
+      { type: 'separator' },
+      { label: 'Get VYB', click: () => shell.openExternal('https://findvyb.com') },
+    ] },
+  ]));
+}
+
 app.whenReady().then(() => {
+  buildMenu();
   try { prefs = JSON.parse(readFileSync(prefsFile(), 'utf8')); } catch { prefs = {}; }
   createWindow();
   startHelper();

@@ -70,6 +70,9 @@ jobs:
           hdiutil attach "$RUNNER_TEMP/$DMG" -mountpoint /tmp/dl -nobrowse
           APP="/tmp/dl/Device Lab.app"
           ls "$APP/Contents/Resources/helper/lab.mjs" "$APP/Contents/Resources/templates/index.json"
+          ls "$APP/Contents/Resources/icon.icns"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleName" "$APP/Contents/Info.plist" | grep -qx "Device Lab"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Contents/Info.plist" | grep -qx "com.findvyb.devicelab"
           mkdir -p "$RUNNER_TEMP/try"
           # The app runs the helper with its own built-in runtime, so do the same here.
           ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/Device Lab" "$APP/Contents/Resources/helper/lab.mjs" \
