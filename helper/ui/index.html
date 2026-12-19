@@ -104,6 +104,8 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI
 @media(prefers-reduced-motion:reduce){#feed li.typing i{animation:none}}
 .sidehead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:18px 18px 8px}
 .sidehead h2{padding:0}
+.roompane{flex:1;display:flex;flex-direction:column;min-height:0}.roompane[hidden]{display:none}
+.roompane .dlr-start{padding:4px 18px 18px}
 .sideseg{background:var(--card)}
 .sideseg button{min-height:36px;color:var(--mute)}
 .sideseg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -264,10 +266,11 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI
   <section class="wall" id="wall" aria-label="Device screens"></section>
   <aside class="side">
     <div class="sidehead"><h2>What your AI is doing</h2>
-      <div class="seg sideseg" role="group" aria-label="Side panel"><button type="button" id="showFeed" aria-pressed="true">Activity</button><button type="button" id="showSteps" aria-pressed="false">Steps</button></div></div>
+      <div class="seg sideseg" role="group" aria-label="Side panel"><button type="button" id="showFeed" aria-pressed="true">Activity</button><button type="button" id="showSteps" aria-pressed="false">Steps</button><button type="button" id="showChat" aria-pressed="false">Group chat</button></div></div>
     <div class="who" id="who">Every step shows here as it happens.</div>
     <ol class="feed" id="feed" aria-live="polite"></ol>
     <ol class="feed" id="stepList" hidden aria-label="Steps you can go back to"></ol>
+    <div class="roompane" id="roomPane" hidden></div>
     <form class="steer" id="steerForm">
       <input id="steer" autocomplete="off" placeholder="Message your AI" aria-label="Message to your AI">
       <button class="send" type="submit" aria-label="Send" title="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
@@ -596,13 +599,13 @@ function drawTemplates(list) {
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-tpl-open]')) return openTemplates();
   if (e.target.id === 'tplClose') { $('#tplDlg').hidden = true; return; }
-  if (e.target.id === 'tplBack') { st.webTpl = null; renderWeb(); return; }
+  if (e.target.id === 'tplBack') { st.webTpl = null; renderWeb(); roomChanged(); return; }
   const k = e.target.closest('[data-tpl-kind]'); if (k) { st.tplKind = k.dataset.tplKind; drawTemplates(await tplList()); return; }
   const pv = e.target.closest('[data-tpl-preview]');
   if (pv) {
     const t = (await tplList()).find(x => x.id === pv.dataset.tplPreview);
     if (st.live) { window.open(tplBase() + t.id + '/', '_blank', 'noopener'); return; }
-    st.webTpl = {id:t.id, name:t.name, url:tplBase() + t.id + '/'}; $('#tplDlg').hidden = true; st.plat = 'web';
+    st.webTpl = {id:t.id, name:t.name, url:tplBase() + t.id + '/'}; $('#tplDlg').hidden = true; st.plat = 'web'; roomChanged();
     document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.p === 'web')));
     render(); return;
   }
@@ -716,7 +719,7 @@ function demoSite(stage) {
   if (stage >= 3) body += '<section class="price"><h2>One plan. Every class.</h2><p>$29 a month. Cancel any time.</p><a class="cta" href="#">Start free week</a></section><footer>Pulse · A sample site built in Device lab</footer>';
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css + '</style><script src="' + inj + '" data-demo></' + 'script></head><body>' + body + '</body></html>';
 }
-function webStep(n) { st.webStage = n; if (st.plat === 'web') { st.webKey = ''; renderWeb(); } }
+function webStep(n) { st.webStage = n; if (st.plat === 'web') { st.webKey = ''; renderWeb(); } roomChanged(); }
 function demoWebChange(el, text) {
   const t = text.toLowerCase(), col = Object.keys(COLORS).find(c => t.includes(c));
   const what = (el.components && el.components[0]) || (el.text ? '“' + el.text.slice(0, 30) + '”' : '<' + el.tag + '>');
@@ -734,14 +737,89 @@ function demoWebChange(el, text) {
 /* ---------- steps: go back to any earlier version ---------- */
 st.demoSteps = [];
 function showSide(which) {
-  const steps = which === 'steps';
-  $('#showFeed').setAttribute('aria-pressed', String(!steps)); $('#showSteps').setAttribute('aria-pressed', String(steps));
-  $('#feed').hidden = steps; $('#stepList').hidden = !steps;
+  const steps = which === 'steps', chat = which === 'chat';
+  $('#showFeed').setAttribute('aria-pressed', String(which === 'feed')); $('#showSteps').setAttribute('aria-pressed', String(steps)); $('#showChat').setAttribute('aria-pressed', String(chat));
+  $('#feed').hidden = which !== 'feed'; $('#stepList').hidden = !steps; $('#roomPane').hidden = !chat; $('#steerForm').hidden = chat; $('#who').hidden = chat;
+  $('.side h2').textContent = chat ? 'Group chat' : 'What your AI is doing';
   $('#who').textContent = steps ? 'Each save by your AI is a step. Go back to any of them; going back is a step too, so you can undo it.' : (st.whoText || 'Every step shows here as it happens.');
   if (steps) loadSteps();
+  if (chat) openRoom();
 }
 $('#showFeed').addEventListener('click', () => showSide('feed'));
 $('#showSteps').addEventListener('click', () => showSide('steps'));
+$('#showChat').addEventListener('click', () => showSide('chat'));
+
+/* ---------- group chat: friends and everyone's own AIs, around this website ---------- */
+// The room lives on Device lab's server, so friends can join from a link and AIs anywhere can connect with an API key.
+// The host (this page, or the helper on your Mac) shares desktop, tablet and phone screens and the project context.
+const roomBase = () => location.pathname.startsWith('/devicelab') ? '/devicelab/' : '/';
+function loadRoomJs() {
+  if (window.DLRoom) return Promise.resolve();
+  return st.roomJs || (st.roomJs = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = roomBase() + 'room.js'; sc.onload = ok; sc.onerror = () => { st.roomJs = null; no(new Error('Could not load the chat. Check your connection.')); }; document.head.appendChild(sc); }));
+}
+const savedRoom = () => { try { const r = JSON.parse(localStorage.getItem('dl.room.host') || 'null'); return r && r.code && r.hostKey ? r : null; } catch (_) { return null; } };
+async function openRoom() {
+  const pane = $('#roomPane');
+  if (st.room) return;
+  try { await loadRoomJs(); } catch (e) { pane.innerHTML = '<div class="dlr-start"><p>' + esc(e.message) + '</p></div>'; return; }
+  const r = st.live ? await api('/api/room') : savedRoom();
+  if (r && r.code) return mountRoom(r);
+  pane.innerHTML = '<div class="dlr-start"><p>Start a group chat for this website. Invite friends with a link, and add any AI: yours, theirs, Claude, ChatGPT, Grok, Gemini, Cursor or a bot of your own. Every AI in the room sees the website at desktop, tablet and phone sizes, and what you are building.</p>' +
+    '<button class="btn" type="button" id="roomStart">Start the group chat</button></div>';
+  $('#roomStart').addEventListener('click', async e => {
+    e.target.disabled = true; e.target.textContent = 'Starting…';
+    try {
+      let room;
+      if (st.live) room = await api('/api/room', {create:true});
+      else {
+        const made = await window.DLRoom.create(st.webTpl ? st.webTpl.name : 'Demo website', roomContext());
+        room = {code:made.code, hostKey:made.host_key};
+        localStorage.setItem('dl.room.host', JSON.stringify(room));
+      }
+      if (!room || !room.code) throw new Error('Could not start the chat. Try again.');
+      mountRoom(room); shareScreens();
+    } catch (err) { e.target.disabled = false; e.target.textContent = 'Start the group chat'; pane.querySelector('p').textContent = err.message; }
+  });
+}
+function mountRoom(r) {
+  st.room = r;
+  $('#roomPane').innerHTML = '';
+  st.roomUi = window.DLRoom.mount($('#roomPane'), { code:r.code, hostKey:r.hostKey, onShare:shareScreens, onLeave:() => {
+    if (st.live) api('/api/room/leave', {}); else localStorage.removeItem('dl.room.host');
+    if (st.roomStop) st.roomStop(); st.room = null; st.roomStop = null; st.roomUi = null; $('#roomPane').innerHTML = ''; openRoom();
+  }});
+  if (!st.live) st.roomStop = window.DLRoom.watchRefresh(r.code, r.hostKey, shareScreens);
+}
+// What an AI in the room should know about the website: the project, the brief and what just happened.
+function roomContext() {
+  const activity = [...feed.children].filter(li => li.dataset.by).slice(-15).map(li => li.dataset.by + ': ' + (li.querySelector('.b') || li).textContent);
+  return {
+    project: st.webTpl ? st.webTpl.name + ' (a Device lab template)' : 'Demo website: a yoga studio called Flow',
+    where: 'The demo on findvyb.com/devicelab',
+    brief: st.webTpl ? 'Starting a website from the ' + st.webTpl.name + ' template. Suggest how to make it fit the person.' : 'An AI is building a small website for a yoga studio, step by step. People in the room can ask for changes.',
+    screens: 'Desktop is 1440 px wide, tablet 834, phone 390. Full-page screenshots, up to 2400 px tall.',
+    recent_activity: activity,
+  };
+}
+async function demoHtml() {
+  if (st.webTpl) { const r = await fetch(st.webTpl.url); if (r.ok) return r.text(); }
+  return demoSite(st.webStage || 3);
+}
+async function shareScreens() {
+  if (!st.room) return;
+  if (st.live) { const r = await api('/api/room/share', {}); if (!r || r.error) throw new Error((r && r.error) || 'Could not capture the screens'); return; }
+  if (st.sharing) return st.sharing;
+  st.sharing = (async () => {
+    const res = await fetch(roomBase() + 'api/shot', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({html:await demoHtml()})});
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || 'Could not capture the screens');
+    await window.DLRoom.share(st.room.code, st.room.hostKey, j.screens, roomContext());
+    if (st.roomUi) st.roomUi.reload();
+  })().finally(() => { st.sharing = null; });
+  return st.sharing;
+}
+// Share again a few seconds after the website changes, so AIs in the room always see the latest.
+function roomChanged() { if (!st.room || st.live) return; clearTimeout(st.roomT); st.roomT = setTimeout(() => shareScreens().catch(() => {}), 4000); }
 async function loadSteps() {
   let list;
   if (st.live) { const r = await api('/api/steps'); list = (r && r.steps) || []; }
@@ -1168,6 +1246,7 @@ async function goLive() {
   const es = new EventSource('/api/events');
   es.onmessage = m => { try { const ev = JSON.parse(m.data); log(ev.kind, ev.text, ev.who); if (ev.kind === 'step' && !$('#stepList').hidden) loadSteps(); } catch (_) {} };
   setInterval(refresh, 3000);
+  openRoom();
 }
 
 addEventListener('resize', () => { clearTimeout(st.rt); st.rt = setTimeout(render, 120); });
@@ -1195,6 +1274,8 @@ document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-sele
   // The public demo opens on the website: watch an AI build one step by step.
   if (!st.savedTab) { st.plat = 'web'; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.p === 'web'))); }
   render(); startPlan(st.plat); syncPause();
+  // A group chat started earlier in this browser keeps answering "fresh screens, please" from its AIs.
+  if (savedRoom()) openRoom();
 })();
 }
 </script>

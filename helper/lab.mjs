@@ -26,6 +26,7 @@ import { createWeb } from './web.mjs';
 import { createSteps } from './steps.mjs';
 import * as github from './github.mjs';
 import { listTemplates, templateFile, useTemplate } from './templates.mjs';
+import { createRoomHost } from './room.mjs';
 
 // The GitHub login from the Mac app (Sign in with GitHub). Taken out of the environment at once so the
 // dev servers, builds and scripts this helper starts never inherit it; only git push uses it, per command.
@@ -74,6 +75,7 @@ function start() {
   const state = { paused: false, pending: [], received: 0, events: [], agent: null, clients: new Set(), waiters: new Set() };
   let seq = 0;
   let steps = null; // the step timeline, made below
+  let roomHost = null; // the group chat this Mac hosts, made below
 
   function emit(kind, text, who) {
     const e = { id: ++seq, time: Date.now(), kind, text: String(text), who: who || (kind === 'user' ? 'You' : kind === 'system' ? 'Device lab' : state.agent || 'AI') };
@@ -82,6 +84,7 @@ function start() {
     if (state.events.length > 400) state.events.shift();
     for (const c of state.clients) c.write(`data: ${JSON.stringify(e)}\n\n`);
     mkdir(LAB_DIR, { recursive: true }).then(() => appendFile(LOG, JSON.stringify(e) + '\n')).catch(() => {});
+    if (['step', 'ok'].includes(kind)) roomHost?.changed();
     wake();
   }
   function wake() { for (const w of [...state.waiters]) w(); }
@@ -528,6 +531,9 @@ function start() {
   }
 
   const lab = { web, openWebsite, startFromTemplate, listTemplates, state, emit, waitFor, config, driver, invalidate, device, boot, stopAll, phones: PHONES, screenshots, noteAgent, takePending, saveNote, remember, writeBrief, memoryText, context, installAndLaunch, openUrl, buildAndRun, gitPush, status };
+  roomHost = createRoomHost({ project: PROJECT, web, state, emit, files: { brief: BRIEF, notes: NOTES, memoryText } });
+  roomHost.load().catch(() => {});
+  lab.room = roomHost;
   const mcp = createMcp(lab);
 
   // ---------- HTTP ----------
@@ -559,6 +565,8 @@ function start() {
       if (req.method === 'GET' && (p === '/' || p === '/index.html')) return send(res, 200, await readFile(join(HERE, 'ui/index.html')), 'text/html; charset=utf-8');
       if (req.method === 'GET' && p.startsWith('/templates/')) { const f = templateFile(p); return f ? send(res, 200, await readFile(f), /\.html$/.test(f) ? 'text/html; charset=utf-8' : /\.css$/.test(f) ? 'text/css' : /\.svg$/.test(f) ? 'image/svg+xml' : 'application/octet-stream') : send(res, 404, { error: 'not found' }); }
       if (req.method === 'GET' && p === '/api/templates') return send(res, 200, { templates: listTemplates() });
+      if (req.method === 'GET' && p === '/room.js') return send(res, 200, await readFile(join(HERE, 'ui/room.js')), 'text/javascript; charset=utf-8');
+      if (req.method === 'GET' && p === '/api/room') { const r = await roomHost.get(); return send(res, 200, r ? { code: r.code, hostKey: r.hostKey } : {}); }
       if (req.method === 'GET' && p === '/stream') return send(res, 200, await readFile(join(HERE, 'ui/stream.html')), 'text/html; charset=utf-8');
       if (req.method === 'GET' && p === '/watch') return send(res, 200, await readFile(join(HERE, '../web/watch.html')), 'text/html; charset=utf-8');
       if (req.method === 'GET' && p === '/api/status') return send(res, 200, await status());
@@ -593,6 +601,9 @@ function start() {
       if (req.method !== 'POST') return send(res, 404, { error: 'Not found' });
 
       const b = JSON.parse((await readBody(req)) || '{}');
+      if (p === '/api/room') { try { const r = await roomHost.create(); return send(res, 200, { code: r.code, hostKey: r.hostKey }); } catch (e) { return send(res, 502, { error: `Could not reach the group chat server: ${e.message}` }); } }
+      if (p === '/api/room/share') { try { return send(res, 200, { ok: true, ...(await roomHost.share()) }); } catch (e) { return send(res, 502, { error: e.message }); } }
+      if (p === '/api/room/leave') { await roomHost.leave(); return send(res, 200, { ok: true }); }
       if (p === '/api/steps/restore') {
         const r = await steps.restore(b.id, 'You');
         emit('user', `Went back to: ${r.label}`);

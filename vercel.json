@@ -1,7 +1,7 @@
 {
   "framework": null,
-  "installCommand": "true",
-  "buildCommand": "mkdir -p out/devicelab && cp helper/ui/index.html out/devicelab/index.html && cp web/watch.html out/devicelab/watch.html && cp helper/ui/inject.js out/devicelab/inject.js && cp web/og.png out/devicelab/og.png && cp -r templates out/devicelab/templates",
+  "installCommand": "npm install",
+  "buildCommand": "mkdir -p out/devicelab && cp helper/ui/index.html out/devicelab/index.html && cp web/watch.html out/devicelab/watch.html && cp helper/ui/inject.js out/devicelab/inject.js && cp web/og.png out/devicelab/og.png && cp -r templates out/devicelab/templates && cp helper/ui/room.js out/devicelab/room.js && cp web/room.html out/devicelab/room.html",
   "outputDirectory": "out",
   "cleanUrls": true,
   "redirects": [
@@ -23,6 +23,31 @@
           "value": "no-referrer"
         }
       ]
+    },
+    {
+      "source": "/devicelab/room",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/shot.mjs": {
+      "memory": 1769,
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/devicelab/api/:path*",
+      "destination": "/api/:path*"
     }
   ]
 }

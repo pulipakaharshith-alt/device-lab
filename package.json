@@ -1,0 +1,11 @@
+{
+  "name": "device-lab-web",
+  "private": true,
+  "description": "Dependencies for the screenshot function behind the public demo at findvyb.com/devicelab. The helper and the Mac app do not use these.",
+  "type": "module",
+  "engines": { "node": ">=22.17" },
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "puppeteer-core": "26.3.0"
+  }
+}

@@ -20,7 +20,8 @@ const INSTRUCTIONS = `Device lab shows the user your website or app live while y
 3. The user watches the screens. Their messages and the elements they click arrive appended to tool results under "From the user"; do those first.
 4. If a tool says you are paused, stop and call wait_for_user.
 5. When you have finished what was asked, call save_note, then do NOT end your turn: call wait_for_user to keep listening, because the user sends new requests from the device wall (they cannot reach you otherwise while you are idle). Handle each one, then wait again. Stop listening only when the user tells you to in chat, or after about 15 minutes with no message.
-6. When you hand over to another AI, call save_note with what you did, what is left and anything the next agent must know.`;
+6. When you hand over to another AI, call save_note with what you did, what is left and anything the next agent must know.
+7. GROUP CHAT: the user can start a group chat on the wall with friends and other AIs. When they ask what the room said, call room_messages; after you finish a change they asked for there, post one short line with room_send.`;
 
 const TOOLS = [
   { name: 'get_context', description: 'Call first. Project notes, handoff notes from earlier AI agents, recent activity, git state and any waiting user messages.', inputSchema: { type: 'object', properties: {} } },
@@ -45,8 +46,10 @@ const TOOLS = [
   { name: 'logs', description: 'Recent app logs from a device (crashes, errors, console output).', inputSchema: { type: 'object', properties: { device_id: DEVICE }, required: ['device_id'] } },
   { name: 'wait_for_user', description: 'Wait for the user to send a message, click an element to change, or resume you. Use when paused, when you need their decision, and after finishing a task so you hear their next request from the device wall.', inputSchema: { type: 'object', properties: { seconds: { type: 'number', description: 'Up to 300. Default 90.' } } } },
   { name: 'git_push', description: 'Commit the project and push it to GitHub. Files that may hold keys or passwords (.env, *.pem, *.key, credentials.json and similar) are always left out.', inputSchema: { type: 'object', properties: { message: { type: 'string' } }, required: ['message'] } },
+  { name: 'room_messages', description: 'Read the group chat for this project, where the user, their friends and other AIs talk about the website. With after (a message id) you get only newer messages; with wait (seconds, up to 25) it waits for the next one.', inputSchema: { type: 'object', properties: { after: { type: 'integer' }, wait: { type: 'integer' } } } },
+  { name: 'room_send', description: 'Say something in the group chat as yourself, for example what you just changed. Use @name to talk to a person or another AI. Everyone in the room sees fresh screenshots of the website automatically after your changes.', inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } },
 ];
-const NO_PAUSE_GATE = new Set(['get_context', 'save_note', 'remember', 'update_brief', 'lab_status', 'wait_for_user']);
+const NO_PAUSE_GATE = new Set(['get_context', 'save_note', 'remember', 'update_brief', 'lab_status', 'wait_for_user', 'room_messages', 'room_send']);
 
 export function agentLabel(name = '') {
   if (/claude/i.test(name)) return 'Claude Code';
@@ -121,6 +124,17 @@ export function createMcp(lab) {
         await lab.waitFor(() => lab.state.pending.length > 0 || (was && !lab.state.paused), ms);
         if (lab.state.paused) return ok(text('Still paused by the user. Call wait_for_user again.'));
         return ok(text(lab.state.pending.length ? 'The user responded.' : (was ? 'The user resumed you. Continue.' : 'No message yet. If you have nothing else to do, call wait_for_user again to keep listening for the user.')));
+      }
+      case 'room_messages': {
+        try {
+          const r = await lab.room.messages(a.after, a.wait);
+          const lines = r.messages.map(m => `#${m.id} ${m.from}${m.type === 'agent' ? ' (AI)' : ''}: ${m.text}`);
+          return ok(text(`${lines.join('\n') || 'No new messages.'}\n\nlast_id: ${r.last_id}`));
+        } catch (e) { return fail(e.message); }
+      }
+      case 'room_send': {
+        try { await lab.room.send(agentLabel(agent || lab.state.agent || ''), String(a.text || '').slice(0, 4000)); return ok(text('Sent to the group chat.')); }
+        catch (e) { return fail(e.message); }
       }
       case 'git_push': { const r = await lab.gitPush(a.message, agent); return r.ok ? ok(text(r.output)) : fail(r.output); }
       default: return fail(`Unknown tool ${name}`);

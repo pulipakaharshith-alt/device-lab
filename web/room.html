@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070810">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Device lab group chat</title>
+<style>
+:root{--bg:#ffffff;--ink:#0a0c14;--mute:#545b6b;--line:#e2e6ef;--card:#f4f6fb;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0c14;--ink:#eef2fa;--mute:#a3abbd;--line:#1d2233;--card:#12162a}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #62a7f8;outline-offset:2px}
+header{background:#070810;color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px;display:flex;align-items:center;gap:10px}
+header a{color:#cfe0ff;font-size:14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+header b{font:700 18px -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;flex:1}
+main{flex:1;display:flex;flex-direction:column;min-height:0;max-width:760px;width:100%;margin:0 auto;padding-top:14px}
+.empty{padding:40px 22px;text-align:center;color:var(--mute)}
+.empty h1{color:var(--ink);font-size:24px;margin:0 0 8px}
+.empty a{color:light-dark(#1a3fa8,#9cc2ff)}
+#room{flex:1;display:flex;flex-direction:column;min-height:0}
+@media(min-width:900px){body{height:100vh}main{height:calc(100vh - 68px)}}
+</style>
+</head>
+<body>
+<header><b>Device lab</b><a href="/devicelab">What is this?</a></header>
+<main><div id="room"></div></main>
+<script src="room.js"></script>
+<script>
+(function () {
+  const code = decodeURIComponent(location.hash.slice(1)).trim();
+  const el = document.getElementById('room');
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(code)) {
+    el.innerHTML = '<div class="empty"><h1>Open your invite link</h1><p>This page shows a Device lab group chat. Ask whoever invited you for the full link: it ends with # and a code.</p><p><a href="/devicelab">Start your own room</a></p></div>';
+    return;
+  }
+  // The host key never travels in the link; it stays in the browser that started the room.
+  const host = (() => { try { const r = JSON.parse(localStorage.getItem('dl.room.host') || 'null'); return r && r.code === code ? r.hostKey : ''; } catch (_) { return ''; } })();
+  window.DLRoom.mount(el, { code, hostKey: host, showScreens: true });
+  window.addEventListener('hashchange', () => location.reload());
+})();
+</script>
+</body>
+</html>

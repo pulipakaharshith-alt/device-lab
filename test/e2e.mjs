@@ -209,6 +209,16 @@ await check('AI switcher opens and closes', async () => {
   ok(!/\/path\/to\//.test(await page.locator('#agents').textContent()), 'connect commands still say /path/to');
   await page.locator('#agentClose').click();
 });
+await check('Group chat tab: opens beside Activity and Steps, offers to start a room, and back again', async () => {
+  await page.locator('#showChat').click();
+  await until(() => page.locator('#roomStart').isVisible(), 'no Start the group chat button');
+  ok(await page.locator('#steerForm').isHidden(), 'the AI message box should hide in the group chat');
+  ok(/Group chat/.test(await page.locator('.side h2').textContent()), 'side heading did not change');
+  ok(await page.evaluate(() => typeof window.DLRoom === 'object'), 'room.js did not load');
+  await page.locator('#showFeed').click();
+  await until(() => page.locator('#steerForm').isVisible(), 'message box did not come back');
+  ok(await page.locator('#roomPane').isHidden(), 'group chat still showing');
+});
 await check('No page errors on the wall during all of the above', async () => { ok(!pageErrors.length, pageErrors.join(' | ')); });
 
 /* ---------- MCP tools (what the AI uses) ---------- */
@@ -216,7 +226,7 @@ await check('MCP: connect and list every tool', async () => {
   mcpSid = null;
   await mcp(P, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '1' } });
   const { tools } = await mcp(P, 'tools/list');
-  const want = ['get_context', 'save_note', 'remember', 'update_brief', 'start_website', 'website_screenshot', 'website_logs', 'open_website_on_phones', 'lab_status', 'boot_devices', 'screenshot', 'tap', 'type_text', 'logs', 'wait_for_user', 'git_push', 'list_templates', 'use_template'];
+  const want = ['get_context', 'save_note', 'remember', 'update_brief', 'start_website', 'website_screenshot', 'website_logs', 'open_website_on_phones', 'lab_status', 'boot_devices', 'screenshot', 'tap', 'type_text', 'logs', 'wait_for_user', 'git_push', 'list_templates', 'use_template', 'room_messages', 'room_send'];
   const missing = want.filter(n => !tools.some(t => t.name === n));
   ok(!missing.length, `missing tools: ${missing.join(', ')}`);
 });
@@ -227,6 +237,10 @@ await check('MCP: get_context, lab_status, save_note, remember, update_brief', a
   await tool(P, 'remember', { kind: 'decision', text: 'e2e: the brand colour is green' });
   await tool(P, 'update_brief', { brief: '# Shop\n\nAn e2e test shop.' });
   ok(/brand colour is green/.test((await tool(P, 'get_context')).content.map(x => x.text).join('\n')), 'remembered fact not in context');
+});
+await check('MCP: room_messages explains how to start a group chat when there is none', async () => {
+  const r = await mcp(P, 'tools/call', { name: 'room_messages', arguments: {} });
+  ok(r.isError && /Group chat tab/.test(r.content[0].text), JSON.stringify(r).slice(0, 200));
 });
 await check('MCP: website_screenshot (desktop) returns a picture', async () => {
   const r = await tool(P, 'website_screenshot', { view: 'desktop' });
