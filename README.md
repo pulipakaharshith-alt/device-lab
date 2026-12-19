@@ -35,14 +35,14 @@ appears, and tell the AI what to fix by clicking on it.
 | **Undo anything** | Every save is a step. **See what changed** shows the lines; **Go back here** restores the files. |
 | **Start from a template** | 10 original portfolio and website templates. Pick one and your AI makes it yours. |
 | **Switch AIs freely** | Claude Code, Codex, Cursor and Antigravity share the same notes, so when one runs out of credits another carries on. |
-| **Push to GitHub** | Sign in with GitHub, untick anything you want to keep, push. Secrets like `.env` never leave your Mac. |
+| **Push to GitHub** | Sign in with GitHub, untick anything you want to keep, push. Files like `.env` are never committed, and a push stops if one is already in a commit it would upload. |
 | **Group chat with friends and their AIs** | Start a chat for your website, invite friends with a link and add any AI (Claude, ChatGPT, Grok, Gemini, Cursor, your own bot) with an API key, webhook or MCP. Every AI sees the screens and the project. |
 | **Watch from your phone** | Scan a QR code and see the wall on your phone, peer to peer. |
 | **iPhone and Android (optional)** | Building a phone app? Add simulators and emulators to the same wall. Websites never need Xcode. |
 
 ## Quick start
 
-Prefer the terminal, or not on a Mac? Run it from source. **Websites need only Node 18+ and git.** No Xcode, no Android Studio.
+Prefer the terminal, or not on a Mac? Run it from source. **Websites need only Node 20+ and git.** No Xcode, no Android Studio.
 
 ```sh
 git clone https://github.com/pulipakaharshith-alt/device-lab.git

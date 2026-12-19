@@ -10,7 +10,7 @@
 //
 // Messages are only announced here; they stay queued in the lab until Claude's next device-lab
 // tool call collects them, so nothing is lost if the channel is not switched on.
-// No dependencies; needs Node 18+. stdout carries only JSON-RPC: log to stderr.
+// No dependencies; needs Node 20+. stdout carries only JSON-RPC: log to stderr.
 
 import { createInterface } from 'node:readline';
 

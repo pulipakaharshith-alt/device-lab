@@ -10,7 +10,8 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 });
 const BUCKET = 'dl-screens';
 const API_DOCS = 'https://github.com/pulipakaharshith-alt/device-lab/blob/main/docs/AGENTS.md';
-const LIMITS = { text: 4000, name: 40, agents: 12, perMinute: 120, agentPerMinute: 30, screenBytes: 3_500_000, wait: 25 };
+const LIMITS = { text: 4000, name: 40, agents: 12, perMinute: 120, agentPerMinute: 30, screenBytes: 3_500_000, wait: 25,
+  roomsPerIpHour: 10, roomsPerHour: 300, aisPerRoom10Min: 6, aisPerIpHour: 20 };
 const VIEWS = ['desktop', 'tablet', 'phone'];
 
 // ---------- small helpers ----------
@@ -47,6 +48,34 @@ function cleanText(v: unknown, max: number, what: string) {
   if (!s) fail(400, `${what} is empty`);
   if (s.length > max) fail(400, `${what} is longer than ${max} characters`);
   return s;
+}
+// Who is calling, for rate limits only: a salted hash of the address, never the address itself.
+async function ipHash(req: Request) {
+  const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '').split(',')[0].trim() || 'unknown';
+  return (await sha256(`dl-ip:${Deno.env.get('SUPABASE_URL')}:${ip}`)).slice(0, 32);
+}
+async function countSince(table: string, col: string, value: string, minutes: number) {
+  const since = new Date(Date.now() - minutes * 60_000).toISOString();
+  let q = db.from(table).select('id', { count: 'exact', head: true }).gt('created_at', since);
+  if (col) q = q.eq(col, value);
+  const { count } = await q;
+  return count || 0;
+}
+// A person's name in a room belongs to the browser that first used it (a random member token it keeps),
+// so nobody else with the invite link can post as them. AI names and "Device lab" are taken too.
+async function claimName(room: Room, name: string, member: unknown) {
+  if (typeof member !== 'string' || !/^[A-Za-z0-9_-]{16,100}$/.test(member)) fail(400, 'Reload the page to keep chatting (this tab is out of date).');
+  const key = name.toLowerCase();
+  if (key === 'device lab' || key === 'you') fail(400, 'Pick another name');
+  if ((await listAgents(room.id)).some(a => a.name.toLowerCase() === key)) fail(403, `${name} is an AI in this room. Pick another name.`);
+  const hash = await sha256(member as string);
+  await db.from('dl_members').upsert({ room_id: room.id, name_key: key, token_hash: hash }, { onConflict: 'room_id,name_key', ignoreDuplicates: true });
+  const { data } = await db.from('dl_members').select('token_hash').eq('room_id', room.id).eq('name_key', key).single();
+  if (!data || data.token_hash !== hash) fail(403, `Someone in this room already uses the name ${name}. Pick another name.`);
+}
+async function isHost(req: Request, room: Room) {
+  const key = req.headers.get('x-host-key') || '';
+  return !!key && (await sha256(key)) === room.host_key_hash;
 }
 async function body(req: Request) {
   try { return await req.json(); } catch { fail(400, 'Send a JSON body'); }
@@ -322,8 +351,11 @@ async function route(req: Request): Promise<Response> {
   if (p.length === 1 && m === 'POST') {
     const b = await body(req);
     const name = cleanText(b.name || 'My website', 60, 'Room name');
+    const ipKey = await ipHash(req);
+    if (await countSince('dl_rooms', 'creator_ip_hash', ipKey, 60) >= LIMITS.roomsPerIpHour) fail(429, 'You started many rooms in the last hour. Try again later, or reuse one.');
+    if (await countSince('dl_rooms', '', '', 60) >= LIMITS.roomsPerHour) fail(429, 'Device lab is busy starting rooms right now. Try again in a few minutes.');
     const code = randomToken(18), hostKey = 'dlh_' + randomToken(24);
-    const { data, error } = await db.from('dl_rooms').insert({ code, host_key_hash: await sha256(hostKey), name, context: b.context && typeof b.context === 'object' && JSON.stringify(b.context).length <= 40_000 ? b.context : {} }).select('id,name').single();
+    const { data, error } = await db.from('dl_rooms').insert({ code, host_key_hash: await sha256(hostKey), name, creator_ip_hash: ipKey, context: b.context && typeof b.context === 'object' && JSON.stringify(b.context).length <= 40_000 ? b.context : {} }).select('id,name').single();
     if (error) fail(500, 'Could not create the room');
     await post({ id: data.id, name } as Room, { type: 'system', name: 'Device lab' }, `${name} room started. Invite friends with the link, and add any AI with an API key.`);
     return json({ room: data, code, host_key: hostKey }, 201);
@@ -340,12 +372,24 @@ async function route(req: Request): Promise<Response> {
   }
   if (m === 'POST' && sub === 'messages') {
     const b = await body(req);
-    return json({ message: msgOut(await post(room, { type: 'human', name: cleanText(b.name, LIMITS.name, 'Your name') }, cleanText(b.text, LIMITS.text, 'Message'))) }, 201);
+    const who = cleanText(b.name, LIMITS.name, 'Your name');
+    const text = cleanText(b.text, LIMITS.text, 'Message');
+    await claimName(room, who, b.member);
+    return json({ message: msgOut(await post(room, { type: 'human', name: who }, text)) }, 201);
   }
   if (m === 'POST' && sub === 'agents') {
     const b = await body(req);
     const name = cleanText(b.name, LIMITS.name, 'AI name');
     if (!/^[\p{L}\p{N} ._-]+$/u.test(name)) fail(400, 'Use letters, numbers, spaces, dots or dashes in the AI name');
+    // Only people in the chat (with their own name in it) or the host can add AIs, a few at a time.
+    const host = await isHost(req, room);
+    let addedBy: string | null = host ? 'the host' : null;
+    if (!host) { addedBy = cleanText(b.added_by, LIMITS.name, 'Your name (type it in the chat first)'); await claimName(room, addedBy, b.member); }
+    const ipKey = await ipHash(req);
+    if (!host && await countSince('dl_agents', 'room_id', room.id, 10) >= LIMITS.aisPerRoom10Min) fail(429, 'Many AIs were added in the last few minutes. Wait a little.');
+    if (!host && await countSince('dl_agents', 'creator_ip_hash', ipKey, 60) >= LIMITS.aisPerIpHour) fail(429, 'You added many AIs in the last hour. Try again later.');
+    const { data: taken } = await db.from('dl_members').select('name_key').eq('room_id', room.id).eq('name_key', name.toLowerCase()).maybeSingle();
+    if (taken || name.toLowerCase() === 'device lab') fail(400, 'A person in the room uses that name. Pick another name for the AI.');
     const agents = await listAgents(room.id);
     if (agents.length >= LIMITS.agents) fail(400, `A room can have up to ${LIMITS.agents} AIs`);
     if (agents.some(a => a.name.toLowerCase() === name.toLowerCase())) fail(400, 'An AI with that name is already in the room');
@@ -355,10 +399,10 @@ async function route(req: Request): Promise<Response> {
     const secret = webhook ? 'whsec_' + randomToken(24) : null;
     const { data, error } = await db.from('dl_agents').insert({
       room_id: room.id, name, key_hash: await sha256(apiKey), key_hint: apiKey.slice(-4), webhook_url: webhook, webhook_secret: secret,
-      trigger: b.trigger === 'all' ? 'all' : 'mentions', added_by: typeof b.added_by === 'string' ? b.added_by.slice(0, LIMITS.name) : null,
+      trigger: b.trigger === 'all' ? 'all' : 'mentions', added_by: addedBy, creator_ip_hash: ipKey,
     }).select('*').single();
     if (error) fail(500, 'Could not add the AI');
-    await post(room, { type: 'system', name: 'Device lab' }, `${name} joined the room${b.added_by ? ` (added by ${String(b.added_by).slice(0, LIMITS.name)})` : ''}. Say @${name} to talk to it.`);
+    await post(room, { type: 'system', name: 'Device lab' }, `${name} joined the room${addedBy ? ` (added by ${addedBy})` : ''}. Say @${name} to talk to it.`);
     return json({ agent: publicAgent(data as Agent), api_key: apiKey, webhook_secret: secret, api: BASE, mcp_url: `${BASE}/mcp`, docs: API_DOCS }, 201);
   }
   if (m === 'DELETE' && p[2] === 'agents' && p[3]) {

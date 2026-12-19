@@ -135,8 +135,8 @@ export function createRoomHost(lab) {
     room.agents = room.agents || {};
     if (!room.agents[name]) {
       let made;
-      try { made = await call(`/rooms/${room.code}/agents`, { body: { name, added_by: 'the host' } }); }
-      catch (e) { if (!/already in the room/.test(e.message)) throw e; made = await call(`/rooms/${room.code}/agents`, { body: { name: `${name} (host)`.slice(0, 40), added_by: 'the host' } }); }
+      try { made = await call(`/rooms/${room.code}/agents`, { hostKey: room.hostKey, body: { name } }); }
+      catch (e) { if (!/already in the room/.test(e.message)) throw e; made = await call(`/rooms/${room.code}/agents`, { hostKey: room.hostKey, body: { name: `${name} (host)`.slice(0, 40) } }); }
       room.agents[name] = made.api_key;
       await save();
     }

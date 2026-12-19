@@ -35,6 +35,8 @@ const GH_LOGIN = process.env.DEVICE_LAB_GH_LOGIN || '';
 delete process.env.DEVICE_LAB_GH_TOKEN;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+// The app's version: the Mac app passes it in; from source, it is read from app/package.json.
+const VERSION = process.env.DEVICE_LAB_VERSION || (() => { try { return JSON.parse(readFileSync(join(HERE, '../app/package.json'), 'utf8')).version; } catch { return 'dev'; } })();
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
   options: { project: { type: 'string', default: process.cwd() }, port: { type: 'string', default: process.env.DEVICE_LAB_PORT || '4545' }, mock: { type: 'boolean', default: false }, phones: { type: 'string', default: process.env.DEVICE_LAB_PHONES || '4' }, 'one-platform': { type: 'boolean', default: false } },
@@ -443,6 +445,16 @@ function start() {
     }).filter(f => !f.path.startsWith('.lab/build/'));
     return { repo: true, files };
   }
+  // Secret files in commits that a push would upload (committed earlier, outside the lab). Leaving them out of
+  // the new commit is not enough: git uploads the whole history, so the push must stop until they are removed.
+  async function secretsInUnpushedHistory() {
+    const log = await run('git', ['-c', 'core.quotepath=off', 'log', 'HEAD', '--not', '--remotes', '--name-only', '--format='], { cwd: PROJECT, timeout: 60_000 }).catch(() => '');
+    return [...new Set(log.split('\n').map(l => l.trim()).filter(f => f && isSecret(f)))];
+  }
+  async function trackedSecrets() {
+    const files = await run('git', ['-c', 'core.quotepath=off', 'ls-files'], { cwd: PROJECT, timeout: 30_000 }).catch(() => '');
+    return files.split('\n').filter(f => f && isSecret(f));
+  }
   async function gitPush(message, who, only) {
     let out = '';
     try { await run('git', ['rev-parse', '--is-inside-work-tree'], { cwd: PROJECT, timeout: 10_000 }); }
@@ -464,6 +476,13 @@ function start() {
       }
       out += await run('git', ['commit', '-m', message || 'Update from device lab'], { cwd: PROJECT, timeout: 60_000 });
     } catch (e) { if (!/nothing (added )?to commit/.test(e.stdout + e.message)) return { ok: false, output: out + e.message }; out += 'Nothing new to commit.\n'; }
+    const leaks = await secretsInUnpushedHistory();
+    if (leaks.length) {
+      emit('issue', `Did not push: ${leaks.join(', ')} ${leaks.length > 1 ? 'are' : 'is'} in a commit that would be uploaded`, who);
+      return { ok: false, output: `${out}Not pushed. ${leaks.join(', ')} ${leaks.length > 1 ? 'are' : 'is'} in commits that are not on GitHub yet, and may hold keys or passwords; pushing would upload ${leaks.length > 1 ? 'them' : 'it'} with the history. Remove ${leaks.length > 1 ? 'them' : 'it'} from those commits first (for the last commit only: git rm --cached <file>, then git commit --amend; for older commits, rewrite them or start a fresh branch), add ${leaks.length > 1 ? 'them' : 'it'} to .gitignore, and push again.` };
+    }
+    const already = await trackedSecrets();
+    if (already.length) out += `Note: ${already.join(', ')} ${already.length > 1 ? 'were' : 'was'} pushed before Device lab and ${already.length > 1 ? 'are' : 'is'} still in the repo. Changes to ${already.length > 1 ? 'them' : 'it'} are never pushed, but treat any keys in ${already.length > 1 ? 'them' : 'it'} as public: replace them, then run git rm --cached on the file.\n`;
     // A new app has no GitHub repo yet: create a private one with GitHub CLI (if signed in) and push to it.
     let hasOrigin = true;
     try { await run('git', ['remote', 'get-url', 'origin'], { cwd: PROJECT, timeout: 10_000 }); } catch { hasOrigin = false; }
@@ -522,7 +541,7 @@ function start() {
   async function status() {
     const av = await availability();
     return {
-      lab: true, version: '0.1.0', github: GH_LOGIN || null, helperDir: HERE, mock: opt.mock, phones: PHONES, project: PROJECT, projectName: basename(PROJECT), kind: config().kind,
+      lab: true, version: VERSION, github: GH_LOGIN || null, helperDir: HERE, mock: opt.mock, phones: PHONES, project: PROJECT, projectName: basename(PROJECT), kind: config().kind,
       paused: state.paused, agent: state.agent, pending: state.pending.length, web: web.status(),
       available: Object.fromEntries(Object.entries(av).map(([p, a]) => [p, a.ok])),
       notes: Object.fromEntries(Object.entries(av).map(([p, a]) => [p, a.note || ''])),
@@ -530,7 +549,7 @@ function start() {
     };
   }
 
-  const lab = { web, openWebsite, startFromTemplate, listTemplates, state, emit, waitFor, config, driver, invalidate, device, boot, stopAll, phones: PHONES, screenshots, noteAgent, takePending, saveNote, remember, writeBrief, memoryText, context, installAndLaunch, openUrl, buildAndRun, gitPush, status };
+  const lab = { version: VERSION, web, openWebsite, startFromTemplate, listTemplates, state, emit, waitFor, config, driver, invalidate, device, boot, stopAll, phones: PHONES, screenshots, noteAgent, takePending, saveNote, remember, writeBrief, memoryText, context, installAndLaunch, openUrl, buildAndRun, gitPush, status };
   roomHost = createRoomHost({ project: PROJECT, web, state, emit, files: { brief: BRIEF, notes: NOTES, memoryText } });
   roomHost.load().catch(() => {});
   lab.room = roomHost;

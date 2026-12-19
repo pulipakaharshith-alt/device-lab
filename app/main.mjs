@@ -46,7 +46,7 @@ function startHelper() {
   helper = spawn(process.execPath, [join(HELPER, 'lab.mjs'), 'start', '--project', prefs.project, '--port', String(PORT), '--phones', String(phones()), ...(isAir() ? ['--one-platform'] : [])], {
     // The GitHub token goes to the helper for pushes; the helper removes it from its environment at start,
     // so dev servers and build commands it runs never see it.
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', ...(ghToken() ? { DEVICE_LAB_GH_TOKEN: ghToken(), DEVICE_LAB_GH_LOGIN: prefs.gh?.login || '' } : {}) }, stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', DEVICE_LAB_VERSION: app.getVersion(), ...(ghToken() ? { DEVICE_LAB_GH_TOKEN: ghToken(), DEVICE_LAB_GH_LOGIN: prefs.gh?.login || '' } : {}) }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   // Everything the helper prints also goes to ~/.devicelab/helper.log, so a crash can be looked at later.
   mkdirSync(join(homedir(), '.devicelab'), { recursive: true });

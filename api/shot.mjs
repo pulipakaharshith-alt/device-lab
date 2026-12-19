@@ -14,6 +14,17 @@ const MAX_HTML = 800_000;
 const MAX_HEIGHT = 2400;
 const ALLOWED_ORIGINS = /^https:\/\/(findvyb\.com|www\.findvyb\.com|device-lab[a-z0-9-]*\.vercel\.app)$/;
 
+// A light limit per visitor (per running instance): the demo shares screens at most every few seconds.
+const LIMIT = { per: 10 * 60_000, max: 30 };
+const seen = new Map();
+function tooMany(ip) {
+  const now = Date.now();
+  const list = (seen.get(ip) || []).filter(t => now - t < LIMIT.per);
+  list.push(now); seen.set(ip, list);
+  if (seen.size > 5000) for (const [k, v] of seen) if (!v.some(t => now - t < LIMIT.per)) seen.delete(k);
+  return list.length > LIMIT.max;
+}
+
 let browser;
 async function getBrowser() {
   if (browser && browser.connected) return browser;
@@ -56,7 +67,10 @@ export default async function handler(req, res) {
     return res.status(204).end();
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST the HTML to draw' });
-  if (origin && !ALLOWED_ORIGINS.test(origin)) return res.status(403).json({ error: 'Only the Device lab demo can use this' });
+  // Browsers always send Origin with this POST; scripts without one (or with another site's) are turned away.
+  if (!ALLOWED_ORIGINS.test(origin)) return res.status(403).json({ error: 'Only the Device lab demo can use this' });
+  const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  if (tooMany(ip)) return res.status(429).json({ error: 'Too many screenshots for now. Try again in a few minutes.' });
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
   const html = typeof body.html === 'string' ? body.html : '';
   if (!html || html.length > MAX_HTML) return res.status(400).json({ error: 'Send {"html": "..."} under 800 KB' });

@@ -29,8 +29,8 @@ export const which = async c => { const r = await sh('/usr/bin/which', [c], { ti
 async function node() {
   const r = await sh('node', ['--version'], { timeout: 10_000 });
   const major = Number((r.out.match(/v(\d+)/) || [])[1]) || 0;
-  const ok = major >= 18;
-  return { id: 'node', title: 'Node.js', group: 'web', ok, detail: ok ? `Installed (${r.out.trim()})` : r.ok ? `${r.out.trim()} is too old: websites need Node 18 or newer.` : 'Runs your website while you build it. Free, about 100 MB.', action: 'Install' };
+  const ok = major >= 20;
+  return { id: 'node', title: 'Node.js', group: 'web', ok, detail: ok ? `Installed (${r.out.trim()})` : r.ok ? `${r.out.trim()} is too old: websites need Node 20 or newer.` : 'Runs your website while you build it. Free, about 100 MB.', action: 'Install' };
 }
 async function git() {
   // macOS has a git placeholder that only prompts to install Apple's Command Line Tools; check the real thing.

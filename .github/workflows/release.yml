@@ -19,6 +19,10 @@ on:
       tag:
         description: 'Release tag, for example v0.1.0'
         required: true
+      whats_new:
+        description: 'What is new in this version (one line per change, Markdown)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -100,12 +104,18 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          WHATS_NEW: ${{ github.event.inputs.whats_new }}
         run: |
           if [ "$SIGNED" = "true" ]; then
             OPEN="Open **Device-Lab-arm64.dmg**, drag Device Lab to Applications, and open it."
           else
             OPEN="Open **Device-Lab-arm64.dmg**, drag Device Lab to Applications, and open it. The first time, macOS says it can't check the app: press **Done**, then go to **System Settings > Privacy & Security**, scroll down and press **Open Anyway**. You only do this once."
           fi
+          NEW=""
+          if [ -n "$WHATS_NEW" ]; then NEW="### New in this version
+          $WHATS_NEW
+
+          "; fi
           cat > "$RUNNER_TEMP/notes.md" <<EOF
           **Watch your AI build your website live, at every screen size.** Free, for Macs with Apple silicon (M1 or newer).
 
@@ -115,18 +125,20 @@ jobs:
           The setup window then checks Node and Git (all a website needs) and gives one button for anything missing.
           iPhone and Android are optional extras.
 
-          ### What's in it
+          ${NEW}### What's in it
           - Your website at desktop, tablet and phone widths side by side, live as your AI saves
           - Click any element to ask your AI to change it, pause it, or type a message
           - Every save is a step: see what changed and go back to any step
           - 10 original templates: 5 portfolios and 5 websites
-          - Sign in with GitHub and push, with secrets like .env kept out
+          - Group chat: invite friends and add any AI (Claude, ChatGPT, Grok, Gemini, Cursor or your own bot) with an API key, webhook or MCP; every AI sees the screens and the project
+          - Sign in with GitHub and push; files like .env are never committed, and a push stops if one is already in a commit it would upload
           - Works with Claude Code, Codex, Cursor, Antigravity and any MCP AI
 
           Try the demo first: https://findvyb.com/devicelab
           EOF
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" "$RUNNER_TEMP/$DMG" --clobber
+            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
           else
             gh release create "$TAG" "$RUNNER_TEMP/$DMG" --title "Device lab ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
           fi

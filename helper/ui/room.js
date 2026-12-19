@@ -95,6 +95,8 @@
   function mount(el, opts) {
     addCss();
     const me = () => localStorage.getItem('dl.room.name') || '';
+    // This browser's secret for its name in this room, so nobody else can post as you.
+    const member = () => { const k = 'dl.room.member.' + opts.code; let t = localStorage.getItem(k); if (!t) { t = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem(k, t); } return t; };
     const st = { code: opts.code, hostKey: opts.hostKey || '', last: 0, agents: [], room: null, screens: [], view: 'desktop', stop: false, ctrl: null, lastFrom: '', lastAt: '' };
     el.innerHTML = '<div class="dlr">' +
       '<div class="dlr-head"><span class="dlr-name" data-name>Group chat</span>' +
@@ -174,8 +176,12 @@
       const text = input.value.trim(); if (!text) return;
       if (!me()) { localStorage.setItem('dl.room.name', text.slice(0, 40)); input.value = ''; sendBtn.disabled = true; input.placeholder = 'Message everyone, or @name an AI'; add({ type: 'system', text: 'You are ' + me() + ' in this chat. Write @ and an AI\'s name to ask it something.' }); return; }
       input.value = ''; sendBtn.disabled = true;
-      try { await call('/rooms/' + st.code + '/messages', { body: { name: me(), text } }); err(''); }
-      catch (e2) { err(e2.message); input.value = text; sendBtn.disabled = false; }
+      try { await call('/rooms/' + st.code + '/messages', { body: { name: me(), text, member: member() } }); err(''); }
+      catch (e2) {
+        input.value = text; sendBtn.disabled = false;
+        if (/Pick another name/.test(e2.message)) { localStorage.removeItem('dl.room.name'); input.value = ''; sendBtn.disabled = true; input.placeholder = 'Type your name to join'; }
+        err(e2.message);
+      }
     });
 
     el.addEventListener('click', async e => {
@@ -203,6 +209,7 @@
     }
 
     function addDialog() {
+      if (!me() && !st.hostKey) { err('Type your name in the chat first, then add an AI.'); input.focus(); return; }
       const d = dialog('<h2>Add an AI to the room</h2><p>Any AI can join: Claude, ChatGPT, Grok, Gemini, Cursor, OpenClaw or your own bot. It gets an API key, sees the shared screens and the project, and talks here like everyone else.</p>' +
         '<form data-addform><label for="dlrAiName">Its name in the chat</label><input type="text" id="dlrAiName" required maxlength="40" placeholder="Grok" autocomplete="off">' +
         '<label for="dlrHook">Webhook (optional)</label><input type="url" id="dlrHook" placeholder="https://your-bot.example/devicelab" autocomplete="off">' +
@@ -215,7 +222,7 @@
         const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
         const fe = d.querySelector('[data-adderr]');
         try {
-          const r = await call('/rooms/' + st.code + '/agents', { body: { name: d.querySelector('#dlrAiName').value.trim(), webhook_url: d.querySelector('#dlrHook').value.trim() || undefined, trigger: d.querySelector('#dlrTrig').value, added_by: me() || undefined } });
+          const r = await call('/rooms/' + st.code + '/agents', { headers: st.hostKey ? { 'x-host-key': st.hostKey } : {}, body: { name: d.querySelector('#dlrAiName').value.trim(), webhook_url: d.querySelector('#dlrHook').value.trim() || undefined, trigger: d.querySelector('#dlrTrig').value, added_by: me() || undefined, member: member() } });
           d.close(); keyDialog(r); loadRoom();
         } catch (e4) { fe.textContent = e4.message; fe.hidden = false; btn.disabled = false; }
       });

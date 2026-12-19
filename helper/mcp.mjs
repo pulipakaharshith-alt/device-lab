@@ -148,7 +148,7 @@ export function createMcp(lab) {
     if (id === undefined || id === null) return null; // notification
     if (method === 'initialize') {
       const v = VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0];
-      return reply({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'device-lab', version: '0.1.0' }, instructions: INSTRUCTIONS });
+      return reply({ protocolVersion: v, capabilities: { tools: {} }, serverInfo: { name: 'device-lab', version: lab.version || 'dev' }, instructions: INSTRUCTIONS });
     }
     if (method === 'ping') return reply({});
     if (method === 'tools/list') return reply({ tools: TOOLS });

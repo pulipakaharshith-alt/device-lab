@@ -264,6 +264,16 @@ await check('MCP: git_push leaves .env out', async () => {
   ok(/Pushed|pushed/.test(r.content[0].text), r.content[0].text.slice(0, 200));
   ok(!git(remote, 'ls-tree', '-r', '--name-only', 'HEAD').split('\n').includes('.env'), '.env was pushed');
 });
+await check('MCP: git_push stops when a secret file is already in a commit it would upload', async () => {
+  // Someone commits .env outside Device lab: the next push must not upload it with the history.
+  writeFileSync(join(site, 'server.pem'), 'not a real key\n');
+  git(site, 'add', '-f', 'server.pem'); git(site, 'commit', '-q', '-m', 'oops, a key');
+  const before = git(remote, 'rev-parse', 'HEAD');
+  const r = await mcp(P, 'tools/call', { name: 'git_push', arguments: { message: 'after the oops' } });
+  ok(r.isError && /server\.pem/.test(r.content[0].text) && /Not pushed/.test(r.content[0].text), r.content[0].text.slice(0, 200));
+  ok(git(remote, 'rev-parse', 'HEAD') === before, 'the remote moved');
+  git(site, 'reset', '-q', '--hard', 'HEAD~1');
+});
 
 /* ---------- a brand-new, empty project ---------- */
 await check('Empty project: wall shows ideas, one click fills the message box', async () => {

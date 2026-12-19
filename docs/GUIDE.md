@@ -45,7 +45,7 @@ it goes to findvyb.com/devicelab/setup.md so anyone can hand it to their AI.
 
 ## Start (developers, without the app)
 
-Needs a Mac with Apple silicon, Node 18+ and git. Xcode (iPhone) and Android Studio (Android) are optional.
+Needs a Mac with Apple silicon, Node 20+ and git. Xcode (iPhone) and Android Studio (Android) are optional.
 
 ```sh
 node helper/lab.mjs start --project ~/code/my-site
@@ -179,7 +179,8 @@ The helper and the website preview listen on 127.0.0.1 only and refuse requests 
   links stop working after 24 hours, or at once with **New links**.
 - **Push to GitHub** shows the changed files first, so you can untick any. Files that may hold keys or
   passwords (`.env`, `*.pem`, `*.key`, `credentials.json`, service-account JSON and similar) are never
-  committed, by you or by the AI's `git_push`. It runs the build
+  committed, by you or by the AI's `git_push`, and a push stops if one is already in a commit it would
+  upload. A file that was pushed before Device lab stays in that repo's history: replace any keys in it. It runs the build
 command from your `lab.json` and git in your project folder, nothing else.
 
 ## Status
