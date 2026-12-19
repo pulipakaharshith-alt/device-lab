@@ -794,9 +794,9 @@ function mountRoom(r) {
 function roomContext() {
   const activity = [...feed.children].filter(li => li.dataset.by).slice(-15).map(li => li.dataset.by + ': ' + (li.querySelector('.b') || li).textContent);
   return {
-    project: st.webTpl ? st.webTpl.name + ' (a Device lab template)' : 'Demo website: a yoga studio called Flow',
+    project: st.webTpl ? st.webTpl.name + ' (a Device lab template)' : 'Demo website: Pulse, a site for booking fitness classes',
     where: 'The demo on findvyb.com/devicelab',
-    brief: st.webTpl ? 'Starting a website from the ' + st.webTpl.name + ' template. Suggest how to make it fit the person.' : 'An AI is building a small website for a yoga studio, step by step. People in the room can ask for changes.',
+    brief: st.webTpl ? 'Starting a website from the ' + st.webTpl.name + ' template. Suggest how to make it fit the person.' : 'An AI is building Pulse, a small website where people book yoga, cycling and strength classes, step by step. People in the room can ask for changes.',
     screens: 'Desktop is 1440 px wide, tablet 834, phone 390. Full-page screenshots, up to 2400 px tall.',
     recent_activity: activity,
   };
