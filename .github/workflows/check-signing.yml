@@ -1,0 +1,37 @@
+# One-off check of the signing secrets. Prints only yes/no answers and lengths, never a value.
+name: Check signing secrets
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - name: Check
+        env:
+          CERT: ${{ secrets.APPLE_CERTIFICATE }}
+          PW: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          KID: ${{ secrets.APPLE_API_KEY }}
+          ISS: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          yn() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
+          echo "certificate secret length: ${#CERT}"
+          printf '%s' "$CERT" | tr -d '\n\r ' | base64 --decode > c.p12 2>/dev/null; echo "decodes to bytes: $(wc -c < c.p12)"
+          echo "decoded looks like PKCS12: $(yn sh -c 'head -c 2 c.p12 | xxd -p | grep -q ^30')"
+          echo "base64 ok without stripping spaces/newlines: $(yn sh -c 'printf %s "$CERT" | base64 --decode > /dev/null')"
+          echo "password length: ${#PW}"
+          case "$PW" in *$'\n'|*$'\r'|*' ') echo "password ends with whitespace/newline: yes";; *) echo "password ends with whitespace/newline: no";; esac
+          case "$PW" in ' '*|$'\n'*) echo "password starts with whitespace: yes";; *) echo "password starts with whitespace: no";; esac
+          T="$(printf '%s' "$PW" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          echo "openssl opens it with the password: $(yn openssl pkcs12 -in c.p12 -passin env:PW -noout)"
+          echo "openssl opens it with the password, legacy mode: $(yn openssl pkcs12 -legacy -in c.p12 -passin env:PW -noout)"
+          export T; echo "openssl opens it with the trimmed password: $(yn openssl pkcs12 -in c.p12 -passin env:T -noout)"
+          echo "openssl opens it with an empty password: $(yn openssl pkcs12 -in c.p12 -passin pass: -noout)"
+          security create-keychain -p x t.keychain; security unlock-keychain -p x t.keychain
+          echo "macOS security import with the password: $(yn security import c.p12 -k t.keychain -P "$PW" -T /usr/bin/codesign)"
+          echo "macOS security import with the trimmed password: $(yn security import c.p12 -k t.keychain -P "$T" -T /usr/bin/codesign)"
+          echo "Developer ID Application identity inside: $(yn sh -c 'security find-identity -v -p codesigning t.keychain | grep -q "Developer ID Application"')"
+          security find-identity -v -p codesigning t.keychain | grep -c "Developer ID" | sed 's/^/Developer ID identities: /'
+          security delete-keychain t.keychain; rm -f c.p12
+          echo "p8 has BEGIN PRIVATE KEY line: $(yn sh -c 'printf "%s" "$P8" | grep -q "BEGIN PRIVATE KEY"')"
+          echo "key id length (normally 10): ${#KID}"
+          echo "issuer id length (normally 36): ${#ISS}"
