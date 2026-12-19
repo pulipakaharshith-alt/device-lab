@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "npm install",
-  "buildCommand": "mkdir -p out/devicelab && cp helper/ui/index.html out/devicelab/index.html && cp web/watch.html out/devicelab/watch.html && cp helper/ui/inject.js out/devicelab/inject.js && cp web/og.png out/devicelab/og.png && cp -r templates out/devicelab/templates && cp helper/ui/room.js out/devicelab/room.js && cp web/room.html out/devicelab/room.html",
+  "buildCommand": "sh scripts/build-web.sh",
   "outputDirectory": "out",
   "cleanUrls": true,
   "redirects": [
