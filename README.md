@@ -118,8 +118,7 @@ The [full guide](docs/GUIDE.md) covers every tool, `lab.json` options, phone app
 **[Download Device Lab for Mac](https://github.com/pulipakaharshith-alt/device-lab/releases/latest/download/Device-Lab-arm64.dmg)** (free, Apple silicon: M1 or newer)
 
 1. Open the DMG and drag **Device Lab** to Applications.
-2. Open it. If macOS says it can't check the app, press **Done**, then go to **System Settings > Privacy & Security**,
-   scroll down and press **Open Anyway**. You only do this once.
+2. Open it. It's signed and notarized by Apple, so it opens like any other Mac app.
 3. The setup window checks Node and Git (all a website needs) and gives one button for anything missing.
    iPhone and Android are optional, under *Also build iPhone or Android apps*.
 4. Pick your project (or **Sign in with GitHub** and open a repo), press **Connect** next to your AI, and open the wall.
