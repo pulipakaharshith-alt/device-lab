@@ -26,7 +26,9 @@ GitHub builds it: **Actions > Release Mac app > Run workflow**, with a new tag l
 packaged app, and attaches `Device-Lab-arm64.dmg` to the release. The download link
 `releases/latest/download/Device-Lab-arm64.dmg` always points at the newest one.
 
-Without Apple secrets the app is ad-hoc signed, so the first open needs **Open Anyway** in System Settings.
-To remove that step, join the Apple Developer Program and add these repository secrets: `CSC_LINK` (Developer ID
-Application certificate as base64 .p12), `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and
-`APPLE_TEAM_ID`. The next release is then signed and notarized automatically.
+Signing uses the same Developer ID and App Store Connect API key as VYB Desktop (see dateos `desktop/RELEASE.md`
+for how they were made). Add them once as repository secrets (**Settings > Secrets and variables > Actions**):
+`APPLE_CERTIFICATE` (base64 of the Developer ID Application .p12), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_API_ISSUER`,
+`APPLE_API_KEY` (the Key ID) and `APPLE_API_KEY_P8` (the whole .p8 file). Every release is then signed, notarized
+and stapled, and the build checks it with `spctl` before publishing. Without them it is ad-hoc signed and the first
+open needs **Open Anyway** in System Settings.
