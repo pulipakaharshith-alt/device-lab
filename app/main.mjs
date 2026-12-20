@@ -193,9 +193,17 @@ setInterval(async () => { await readRemote(); keepAwake(); }, 10_000).unref?.();
 /* ---------- GitHub sign-in (device flow: no password in the app, works for private repos) ---------- */
 const GH = () => import(pathToFileURL(join(HELPER, 'github.mjs')).href);
 const ghClientId = () => process.env.DEVICE_LAB_GH_CLIENT_ID || CONFIG.githubClientId || '';
+// Reading the keychain can make macOS ask for the Mac's password, and the app waits until it is answered.
+// So it is read once per run (and again only after a new sign-in), never on every refresh.
+let ghCache = { enc: null, token: '' };
 function ghToken() {
   if (!prefs.gh?.enc) return '';
-  try { return safeStorage.decryptString(Buffer.from(prefs.gh.enc, 'base64')); } catch { return ''; }
+  if (ghCache.enc !== prefs.gh.enc) {
+    let token = '';
+    try { token = safeStorage.decryptString(Buffer.from(prefs.gh.enc, 'base64')); } catch { /* denied or unreadable: sign in again */ }
+    ghCache = { enc: prefs.gh.enc, token };
+  }
+  return ghCache.token;
 }
 let ghPending = null; // {userCode, uri, error}
 async function ghLogin() {
@@ -209,6 +217,7 @@ async function ghLogin() {
   gh.waitForToken(ghClientId(), login, () => ghPending !== mine).then(async token => {
     const u = await gh.me(token);
     prefs.gh = { enc: safeStorage.encryptString(token).toString('base64'), login: u.login, name: u.name || u.login, at: Date.now() };
+    ghCache = { enc: prefs.gh.enc, token };
     savePrefs(); ghPending = null;
     startHelper(); // the helper gets the login for pushes
     send('helper', { github: u.login });
@@ -398,7 +407,8 @@ app.whenReady().then(() => {
   // Every start turns lid-closed awake off first, then decides again once Remote mode is known.
   if (lidAllowed()) setDisableSleep(false);
   createWindow();
-  startHelper();
+  // Start the helper once the window has drawn, so a keychain question never leaves a blank window.
+  win.webContents.once('did-finish-load', () => setTimeout(startHelper, 300));
   app.on('activate', () => { if (!win || win.isDestroyed()) createWindow(); else win.show(); });
   // Don't leave simulators running while the Mac sleeps: a full memory and disk at sleep time is risky on small Macs.
   powerMonitor.on('suspend', () => { fetch(`${BASE}/api/stop`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: '{}' }).catch(() => {}); });
