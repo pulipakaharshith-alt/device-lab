@@ -27,6 +27,7 @@ import { createSteps } from './steps.mjs';
 import * as github from './github.mjs';
 import { listTemplates, templateFile, useTemplate } from './templates.mjs';
 import { createRoomHost } from './room.mjs';
+import { createRemote } from './remote.mjs';
 
 // The GitHub login from the Mac app (Sign in with GitHub). Taken out of the environment at once so the
 // dev servers, builds and scripts this helper starts never inherit it; only git push uses it, per command.
@@ -542,7 +543,7 @@ function start() {
     const av = await availability();
     return {
       lab: true, version: VERSION, github: GH_LOGIN || null, helperDir: HERE, mock: opt.mock, phones: PHONES, project: PROJECT, projectName: basename(PROJECT), kind: config().kind,
-      paused: state.paused, agent: state.agent, pending: state.pending.length, web: web.status(),
+      paused: state.paused, agent: state.agent, pending: state.pending.length, web: web.status(), remote: lab.remote?.status() || null,
       available: Object.fromEntries(Object.entries(av).map(([p, a]) => [p, a.ok])),
       notes: Object.fromEntries(Object.entries(av).map(([p, a]) => [p, a.note || ''])),
       devices: (await devices()).map(({ id, platform, name, w, h, booted }) => ({ id, platform, name, w, h, booted })),
@@ -554,6 +555,8 @@ function start() {
   roomHost.load().catch(() => {});
   lab.room = roomHost;
   const mcp = createMcp(lab);
+  const remote = createRemote(lab, mcp);
+  lab.remote = remote;
 
   // ---------- HTTP ----------
   const LOCAL = /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/;
@@ -588,6 +591,7 @@ function start() {
       if (req.method === 'GET' && p === '/api/room') { const r = await roomHost.get(); return send(res, 200, r ? { code: r.code, hostKey: r.hostKey } : {}); }
       if (req.method === 'GET' && p === '/stream') return send(res, 200, await readFile(join(HERE, 'ui/stream.html')), 'text/html; charset=utf-8');
       if (req.method === 'GET' && p === '/watch') return send(res, 200, await readFile(join(HERE, '../web/watch.html')), 'text/html; charset=utf-8');
+      if (req.method === 'GET' && p === '/api/remote') return send(res, 200, remote.status());
       if (req.method === 'GET' && p === '/api/status') return send(res, 200, await status());
       if (req.method === 'GET' && p === '/api/changes') return send(res, 200, await changes());
       if (req.method === 'GET' && p === '/api/steps') return send(res, 200, { steps: await steps.list() });
@@ -622,6 +626,9 @@ function start() {
       const b = JSON.parse((await readBody(req)) || '{}');
       if (p === '/api/room') { try { const r = await roomHost.create(); return send(res, 200, { code: r.code, hostKey: r.hostKey }); } catch (e) { return send(res, 502, { error: `Could not reach the group chat server: ${e.message}` }); } }
       if (p === '/api/room/share') { try { return send(res, 200, { ok: true, ...(await roomHost.share()) }); } catch (e) { return send(res, 502, { error: e.message }); } }
+      if (p === '/api/remote') { try { return send(res, 200, b.on ? await remote.start() : await remote.stop()); } catch (e) { return send(res, 502, { error: e.message }); } }
+      if (p === '/api/remote/new') { try { return send(res, 200, await remote.rotate()); } catch (e) { return send(res, 502, { error: e.message }); } }
+      if (p === '/api/watch-link') { state.watchLink = /^https:\/\//.test(String(b.url || '')) ? String(b.url) : null; return send(res, 200, { ok: true }); }
       if (p === '/api/room/leave') { await roomHost.leave(); return send(res, 200, { ok: true }); }
       if (p === '/api/steps/restore') {
         const r = await steps.restore(b.id, 'You');
@@ -671,6 +678,7 @@ function start() {
   process.on('uncaughtException', e => { console.error(`[${new Date().toISOString()}] uncaught:`, e?.stack || e); emit('issue', `Error: ${String(e?.message || e).slice(0, 200)}`); });
   server.listen(PORT, '127.0.0.1', () => {
     emit('system', `Device lab started for ${basename(PROJECT)}${opt.mock ? ' with mock devices' : ''}`);
+    remote.resume().catch(e => console.error('remote:', e.message));
     console.log(`\n  Device lab is running${opt.mock ? ' (mock devices)' : ''}\n  Wall:  http://127.0.0.1:${PORT}\n  Website preview: http://127.0.0.1:${PORT + 1}\n  MCP:   http://127.0.0.1:${PORT}/mcp\n  Project: ${PROJECT}\n\n  Claude Code:  claude mcp add --transport http device-lab http://127.0.0.1:${PORT}/mcp\n  Codex / Antigravity (stdio):  node ${join(HERE, 'mcp-stdio.mjs')}\n`);
   });
   server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is busy. Is the lab already running? Use --port to pick another.` : e.message); process.exit(1); });

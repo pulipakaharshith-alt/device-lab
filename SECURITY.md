@@ -6,6 +6,12 @@ are never committed by Device lab. A push also stops if such a file is already i
 (for example one you made outside Device lab). Device lab can't remove a file that was already pushed
 before: if that happened, replace the keys in it.
 
+Remote mode (off unless you turn it on) lets Claude reach your lab through a private link. Your Mac connects
+out to Device lab's relay; nothing on the Mac is opened to the internet. Anyone with the link can use your lab
+while Remote mode is on, so keep it to yourself, and press **New link** if it leaked. Keeping the Mac awake
+with the lid closed installs a sudoers rule that allows only `pmset -a disablesleep 0` and `1`. Details in
+[docs/REMOTE.md](docs/REMOTE.md).
+
 ## Report a problem
 
 Please do not open a public issue for a security problem. Use GitHub's

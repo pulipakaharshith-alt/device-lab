@@ -47,11 +47,13 @@ const TOOLS = [
   { name: 'wait_for_user', description: 'Wait for the user to send a message, click an element to change, or resume you. Use when paused, when you need their decision, and after finishing a task so you hear their next request from the device wall.', inputSchema: { type: 'object', properties: { seconds: { type: 'number', description: 'Up to 300. Default 90.' } } } },
   { name: 'git_push', description: 'Commit the project and push it to GitHub. Files that may hold keys or passwords (.env, *.pem, *.key, credentials.json and similar) are always left out.', inputSchema: { type: 'object', properties: { message: { type: 'string' } }, required: ['message'] } },
   { name: 'room_messages', description: 'Read the group chat for this project, where the user, their friends and other AIs talk about the website. With after (a message id) you get only newer messages; with wait (seconds, up to 25) it waits for the next one.', inputSchema: { type: 'object', properties: { after: { type: 'integer' }, wait: { type: 'integer' } } } },
+  { name: 'get_watch_link', description: 'A link the user can open on their phone to watch the screens live (website at every width, phones), straight from the Mac. Give it to the user when they want to watch while you work.', inputSchema: { type: 'object', properties: {} } },
   { name: 'room_send', description: 'Say something in the group chat as yourself, for example what you just changed. Use @name to talk to a person or another AI. Everyone in the room sees fresh screenshots of the website automatically after your changes.', inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } },
 ];
-const NO_PAUSE_GATE = new Set(['get_context', 'save_note', 'remember', 'update_brief', 'lab_status', 'wait_for_user', 'room_messages', 'room_send']);
+const NO_PAUSE_GATE = new Set(['get_context', 'save_note', 'remember', 'update_brief', 'lab_status', 'wait_for_user', 'room_messages', 'room_send', 'get_watch_link']);
 
 export function agentLabel(name = '') {
+  if (/claude[-_. ]?ai/i.test(name)) return 'Claude';
   if (/claude/i.test(name)) return 'Claude Code';
   if (/codex/i.test(name)) return 'Codex';
   if (/antigravity|jetski|gemini/i.test(name)) return 'Antigravity';
@@ -136,6 +138,9 @@ export function createMcp(lab) {
         try { await lab.room.send(agentLabel(agent || lab.state.agent || ''), String(a.text || '').slice(0, 4000)); return ok(text('Sent to the group chat.')); }
         catch (e) { return fail(e.message); }
       }
+      case 'get_watch_link': return ok(text(lab.state.watchLink
+        ? `Live view (watch only): ${lab.state.watchLink}\nIt shows the screens live from the Mac. It stops working after a day or when the user makes new links.`
+        : 'Live watching is off. Ask the user to press "Show QR code" under "Watch on your phone" in the Device lab app on their Mac. Meanwhile use website_screenshot to show them the screens here.'));
       case 'git_push': { const r = await lab.gitPush(a.message, agent); return r.ok ? ok(text(r.output)) : fail(r.output); }
       default: return fail(`Unknown tool ${name}`);
     }
@@ -182,7 +187,7 @@ export function createMcp(lab) {
     const init = batch.find(m => m.method === 'initialize');
     if (init) {
       sid = randomUUID();
-      const name = agentLabel(init.params?.clientInfo?.name);
+      const name = agentLabel(init.params?.clientInfo?.name) + (req.remote ? ' (remote)' : '');
       sessions.set(sid, name);
       headers['mcp-session-id'] = sid;
       lab.noteAgent(name, true);
@@ -192,7 +197,12 @@ export function createMcp(lab) {
     return json(200, Array.isArray(msg) ? out : out[0], headers);
   }
 
-  return { handle };
+  // What the remote relay shows Claude while this Mac is briefly offline.
+  function info() {
+    return { tools: TOOLS, init: { protocolVersion: VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'device-lab', version: lab.version || 'dev' }, instructions: INSTRUCTIONS } };
+  }
+
+  return { handle, info };
 }
 
 function json(status, obj, headers = {}) {
@@ -220,6 +230,7 @@ function describe(name, a) {
     case 'tap': return 'Tapping';
     case 'type_text': return `Typing "${String(a.text).slice(0, 40)}"`;
     case 'logs': return 'Reading app logs';
+    case 'get_watch_link': return 'Getting the live view link';
     case 'git_push': return `Pushing to GitHub: ${String(a.message).slice(0, 80)}`;
     default: return name;
   }

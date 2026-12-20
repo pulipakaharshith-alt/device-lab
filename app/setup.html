@@ -122,6 +122,10 @@ h2{font:700 19px/1.2 -apple-system,system-ui,sans-serif;margin:22px 0 10px}
     <h2>4. Watch on your phone</h2>
     <div class="phone" id="phone"></div>
   </section>
+  <section>
+    <h2>5. Use it from Claude on your phone</h2>
+    <div class="phone" id="remote"></div>
+  </section>
 </main>
 <script>
 {
@@ -199,6 +203,26 @@ function render() {
         '<p style="margin-top:10px">Both links stop working ' + esc(p.expires ? 'at ' + new Date(p.expires).toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'}) : 'after a day') + '.</p>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="act ghost" id="phoneNew" type="button">New links (old ones stop)</button><button class="act ghost" id="phoneOff" type="button">Stop sharing</button></div></div>'
       : '<div><p>See every screen on your phone, tap through the app, pause the AI or tell it what to change, from anywhere.</p><button class="act" id="phoneOn" type="button"' + (S.helper.up ? '' : ' disabled') + '>Show QR code</button></div>';
+  renderRemote();
+}
+
+function renderRemote() {
+  const r = S.remote;
+  if (!r) { $('#remote').innerHTML = '<div><p>Start Device lab with an app first (step 2).</p></div>'; return; }
+  if (!r.on) {
+    $('#remote').innerHTML = '<div><p>Build from Claude on the web or the Claude app on your phone, while this Mac does the work. Claude reaches this lab through a private link; nothing on your Mac is opened to the internet. Free for now.</p><button class="act" id="remoteOn" type="button">Turn on Remote mode</button></div>';
+    return;
+  }
+  const L = r.lid || {};
+  const state = r.error ? '<p class="warn">' + esc(r.error) + '</p>' : r.connected ? '<p><b>Connected.</b> ' + (r.last_call_at ? 'Last used ' + esc(new Date(r.last_call_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '.' : 'Waiting for Claude.') + '</p>' : '<p>Connecting…</p>';
+  const lid = !L.mac ? '' : L.allowed
+    ? '<p style="margin-top:14px"><b>Lid closed:</b> ' + (L.on ? 'stays awake while plugged in.' : esc(L.why || 'stays awake while plugged in.')) + '</p><button class="act ghost" id="lidOff" type="button">Let it sleep with the lid closed</button>'
+    : '<p style="margin-top:14px"><b>Lid closed:</b> the Mac sleeps and Claude can\'t reach it. Allow it to stay awake with the lid closed while plugged in (asks for your Mac password once).</p><button class="act ghost" id="lidOn" type="button">Allow with the lid closed</button>';
+  $('#remote').innerHTML = '<div>' + state +
+    '<p>In Claude (web or phone): <b>Settings, Connectors, Add custom connector</b>. Name it Device lab and paste this link:</p>' +
+    '<div class="link">' + esc(r.url || 'Making your link…') + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="act" id="remoteCopy" type="button"' + (r.url ? '' : ' disabled') + '>Copy link</button><button class="act ghost" id="remoteNew" type="button">New link (old one stops)</button><button class="act ghost" id="remoteOff" type="button">Turn off</button></div>' +
+    '<p style="margin-top:10px">Keep the link to yourself: anyone with it can use this lab. While Remote mode is on, this Mac stays awake.</p>' + lid + '</div>';
 }
 
 let repoList = null, repoLoading = false;
@@ -225,6 +249,19 @@ document.addEventListener('click', async e => {
   if (e.target.id === 'ghOut') { await window.lab.ghLogout(); await refresh(); }
   const r = e.target.closest('[data-repo]'); if (r) chose(window.lab.clone(r.dataset.repo));
   if (e.target.id === 'phoneNew') { await window.lab.phoneNewLinks(); await refresh(); }
+  const clean = m => String(m).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  if (e.target.id === 'remoteOn' || e.target.id === 'remoteOff' || e.target.id === 'remoteNew' || e.target.id === 'lidOn' || e.target.id === 'lidOff') {
+    const id = e.target.id; e.target.disabled = true;
+    try {
+      if (id === 'remoteOn') await window.lab.remote(true);
+      if (id === 'remoteOff') await window.lab.remote(false);
+      if (id === 'remoteNew' && confirm('Make a new link? Claude stops reaching this lab until you paste the new link into its connector settings.')) await window.lab.remoteNew();
+      if (id === 'lidOn') await window.lab.lid(true);
+      if (id === 'lidOff') await window.lab.lid(false);
+    } catch (err) { if (clean(err.message) !== 'Cancelled.') alert(clean(err.message)); }
+    await refresh();
+  }
+  if (e.target.id === 'remoteCopy') { await window.lab.copy(S.remote.url); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy link'; }, 1500); }
 });
 async function chose(p) { try { delete prog.project; render(); if (await p) switching = false; } catch (err) { prog.project = err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); } await refresh(); setTimeout(refresh, 1500); }
 $('#pickBtn').addEventListener('click', () => chose(window.lab.pick()));

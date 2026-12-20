@@ -36,6 +36,7 @@ appears, and tell the AI what to fix by clicking on it.
 | **Start from a template** | 10 original portfolio and website templates. Pick one and your AI makes it yours. |
 | **Switch AIs freely** | Claude Code, Codex, Cursor and Antigravity share the same notes, so when one runs out of credits another carries on. |
 | **Push to GitHub** | Sign in with GitHub, untick anything you want to keep, push. Files like `.env` are never committed, and a push stops if one is already in a commit it would upload. |
+| **Use it from Claude on your phone** | Remote mode: Claude on the web or the Claude app uses the lab on your Mac through a private link, with screenshots in the chat. The Mac can stay awake with the lid closed while plugged in. |
 | **Group chat with friends and their AIs** | Start a chat for your website, invite friends with a link and add any AI (Claude, ChatGPT, Grok, Gemini, Cursor, your own bot) with an API key, webhook or MCP. Every AI sees the screens and the project. |
 | **Watch from your phone** | Scan a QR code and see the wall on your phone, peer to peer. |
 | **iPhone and Android (optional)** | Building a phone app? Add simulators and emulators to the same wall. Websites never need Xcode. |
@@ -111,7 +112,7 @@ Browse them all in the [live demo](https://findvyb.com/devicelab).
 - The helper starts your project's own dev server and shows it through a local preview at three widths.
 - Your AI uses MCP tools to start the site, take screenshots at any width, read errors and wait for your messages.
 - Everything stays on your machine. The helper listens on 127.0.0.1 only. No account, no cloud, no AI costs.
-- The one exception is the group chat, and only if you start one: the room, its messages and the shared screenshots live on Device lab's server so friends and their AIs can join.
+- Two exceptions, each only if you turn it on: the group chat (the room, its messages and the shared screenshots live on Device lab's server so friends and their AIs can join) and Remote mode (Claude's requests and the answers pass through Device lab's relay).
 
 The [full guide](docs/GUIDE.md) covers every tool, `lab.json` options, phone apps, safety and project memory.
 
@@ -124,6 +125,13 @@ Press **Group chat** next to Activity and Steps, then **Start the group chat**.
 - **Screens and context**: the wall shares desktop, tablet and phone screenshots with the project brief, notes, errors and recent activity, and again after each change. Any AI in the room can ask for fresh ones.
 
 Connecting an AI: [docs/AGENTS.md](docs/AGENTS.md).
+
+## Remote mode
+
+Build from Claude on your phone while your Mac does the work. In the Mac app, press **Turn on Remote mode**,
+copy the link, and add it in Claude under **Settings, Connectors, Add custom connector**. Your Mac connects
+out to Device lab's relay; nothing on it is opened to the internet. Details, keeping the Mac awake with the
+lid closed, and privacy: [docs/REMOTE.md](docs/REMOTE.md).
 
 ## Mac app
 

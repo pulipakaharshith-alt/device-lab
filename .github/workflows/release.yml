@@ -130,6 +130,7 @@ jobs:
           - Click any element to ask your AI to change it, pause it, or type a message
           - Every save is a step: see what changed and go back to any step
           - 10 original templates: 5 portfolios and 5 websites
+          - Remote mode: use the lab from Claude on the web or your phone through a private link; the Mac can stay awake with the lid closed while plugged in
           - Group chat: invite friends and add any AI (Claude, ChatGPT, Grok, Gemini, Cursor or your own bot) with an API key, webhook or MCP; every AI sees the screens and the project
           - Sign in with GitHub and push; files like .env are never committed, and a push stops if one is already in a commit it would upload
           - Works with Claude Code, Codex, Cursor, Antigravity and any MCP AI

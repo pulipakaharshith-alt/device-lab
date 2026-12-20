@@ -1,9 +1,9 @@
 // Device lab for Mac: one window with the setup checklist, your app folder, AI connections and the phone link.
 // Runs the helper as a child process with this app's own runtime, so users never need Node or a terminal.
-import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, powerMonitor, safeStorage, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, powerMonitor, powerSaveBlocker, safeStorage, shell } from 'electron';
 import { execFile, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, totalmem } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -83,13 +83,111 @@ function startPhone() {
   const h = new URLSearchParams({ secret: prefs.phoneSecret, drive: prefs.driveKey, url: CONFIG.supabaseUrl, key: CONFIG.supabaseAnonKey });
   if (CONFIG.turn) h.set('turn', JSON.stringify(CONFIG.turn));
   streamer.loadURL(`${BASE}/stream#${h}`);
+  tellWatchLink();
 }
 function stopPhone() {
   if (streamer && !streamer.isDestroyed()) streamer.close();
   streamer = null;
   prefs.phone = false;
   newLinks(); // the old links stop working
+  tellWatchLink();
 }
+// The helper hands the watch-only link to an AI that asks for it (get_watch_link), e.g. Claude on the user's phone.
+async function tellWatchLink() {
+  const url = prefs.phone && streamer ? phoneLink(false) : null;
+  for (let i = 0; i < 20; i++) {
+    try { await helperApi('/api/watch-link', { url }); return; } catch { await new Promise(r => setTimeout(r, 1000)); }
+  }
+}
+async function helperApi(path, body) {
+  const r = await fetch(BASE + path, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Device lab answered ${r.status}`);
+  return j;
+}
+
+/* ---------- remote mode: Claude on the web or the phone uses this Mac's lab ---------- */
+// While Remote mode is on the Mac stays awake (the display may sleep). With the lid closed it stays awake only
+// when the user allowed it once (an administrator prompt installs a sudoers file that allows nothing but
+// "pmset -a disablesleep 0/1"), the Mac is plugged in, above 20% battery and not hot. Every start, quit and a
+// crash guard (a LaunchAgent that checks once a minute) turn it back off, so a closed Mac never stays awake by mistake.
+const SUDOERS = '/etc/sudoers.d/device-lab';
+const GUARD_LABEL = 'com.findvyb.devicelab.sleepguard';
+const guardPath = () => join(homedir(), 'Library/LaunchAgents', `${GUARD_LABEL}.plist`);
+let awakeId = null, lidApplied = false, remoteOn = false, battery = { at: 0, pct: null };
+const lidAllowed = () => process.platform === 'darwin' && existsSync(SUDOERS);
+function setDisableSleep(on) {
+  execFile('/usr/bin/sudo', ['-n', '/usr/bin/pmset', '-a', 'disablesleep', on ? '1' : '0'], { timeout: 10_000 }, () => {});
+  lidApplied = on;
+}
+function runAdmin(cmd) {
+  return new Promise((res, rej) => execFile('/usr/bin/osascript', ['-e', `do shell script "${cmd.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}" with administrator privileges`], (e, _o, err) => {
+    if (!e) return res();
+    rej(new Error(/-128/.test(String(err)) ? 'Cancelled.' : 'macOS did not allow it. Try again.'));
+  }));
+}
+async function allowLid(allow) {
+  if (process.platform !== 'darwin') throw new Error('Only on a Mac.');
+  if (!allow) {
+    setDisableSleep(false);
+    execFile('/bin/launchctl', ['unload', guardPath()], () => {});
+    try { rmSync(guardPath(), { force: true }); } catch { /* gone */ }
+    if (lidAllowed()) await runAdmin(`/usr/bin/pmset -a disablesleep 0; /bin/rm -f ${SUDOERS}`);
+    return;
+  }
+  const user = process.env.USER || '';
+  if (!/^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,63}$/.test(user)) throw new Error('Could not tell which account this is.');
+  const dir = join(app.getPath('temp'), `device-lab-lid-${process.pid}`);
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const tmp = join(dir, 'device-lab');
+  writeFileSync(tmp, `${user} ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1\n`);
+  if (/['"\\$`\n]/.test(tmp)) throw new Error('Could not prepare the file.');
+  try { await runAdmin(`/usr/sbin/visudo -cf '${tmp}' && /usr/bin/install -m 0440 -o root -g wheel '${tmp}' ${SUDOERS}`); }
+  finally { try { rmSync(dir, { recursive: true, force: true }); } catch { /* temp */ } }
+  // The crash guard: once a minute, sleep is allowed again if Device Lab is not running or the Mac is on battery.
+  const script = "if ! /usr/bin/pgrep -f 'Device Lab.app/Contents/MacOS/' >/dev/null || /usr/bin/pmset -g batt | /usr/bin/grep -q 'Battery Power'; then /usr/bin/sudo -n /usr/bin/pmset -a disablesleep 0; fi";
+  mkdirSync(dirname(guardPath()), { recursive: true });
+  writeFileSync(guardPath(), `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>${GUARD_LABEL}</string>
+  <key>AssociatedBundleIdentifiers</key><array><string>com.findvyb.devicelab</string></array>
+  <key>ProgramArguments</key><array><string>/bin/sh</string><string>-c</string><string>${script.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</string></array>
+  <key>StartInterval</key><integer>60</integer>
+  <key>RunAtLoad</key><true/>
+</dict>
+</plist>
+`);
+  execFile('/bin/launchctl', ['load', guardPath()], () => {});
+  lidApplied = false;
+  keepAwake();
+}
+function batteryPct() {
+  if (Date.now() - battery.at < 60_000) return battery.pct;
+  battery.at = Date.now();
+  execFile('/usr/bin/pmset', ['-g', 'batt'], { timeout: 5000 }, (_e, out) => { const m = String(out || '').match(/(\d+)%/); battery.pct = m ? Number(m[1]) : null; });
+  return battery.pct;
+}
+const hot = () => { try { return ['serious', 'critical'].includes(powerMonitor.getCurrentThermalState()); } catch { return false; } };
+function lidState() {
+  const onBattery = powerMonitor.isOnBatteryPower();
+  const pct = batteryPct();
+  const why = !remoteOn ? 'Remote mode is off.' : !lidAllowed() ? 'Not allowed yet.' : onBattery ? 'On battery: closing the lid sleeps the Mac. Plug it in.' : pct !== null && pct <= 20 ? 'Battery is low: charge it above 20%.' : hot() ? 'The Mac is hot: it can sleep until it cools down.' : '';
+  return { allowed: lidAllowed(), on: lidApplied, why, mac: process.platform === 'darwin' };
+}
+function keepAwake() {
+  if (remoteOn && awakeId === null) awakeId = powerSaveBlocker.start('prevent-app-suspension');
+  if (!remoteOn && awakeId !== null) { powerSaveBlocker.stop(awakeId); awakeId = null; }
+  if (!lidAllowed()) { lidApplied = false; return; }
+  const pct = batteryPct();
+  const want = remoteOn && !powerMonitor.isOnBatteryPower() && (pct === null || pct > 20) && !hot();
+  if (want !== lidApplied) setDisableSleep(want);
+}
+async function readRemote() {
+  try { const r = await helperApi('/api/remote'); remoteOn = !!r.on; return r; } catch { return null; }
+}
+setInterval(async () => { await readRemote(); keepAwake(); }, 10_000).unref?.();
 
 /* ---------- IPC for the setup window ---------- */
 /* ---------- GitHub sign-in (device flow: no password in the app, works for private repos) ---------- */
@@ -130,6 +228,7 @@ ipcMain.handle('state', async () => {
     checks, agents, project: prefs.project || null, recent: (prefs.recent || []).filter(d => d !== prefs.project && existsSync(d)).map(d => ({ dir: d, name: basename(d) })), workDir: WORK, helper: { running: !!helper, up, kind: status?.kind, log: helperLog.slice(-8), other: status && prefs.project && (status.project !== prefs.project || status.mock) ? { project: status.project, mock: !!status.mock } : null },
     github: { configured: !!ghClientId(), login: prefs.gh && ghToken() ? prefs.gh.login : null, name: prefs.gh?.name || null, pending: ghPending, cli: !ghClientId() },
     phones: { n: phones(), memGb: MEM_GB, model: MODEL, air: isAir(), running: (status?.devices || []).filter(d => d.booted && d.platform !== 'mac').length },
+    remote: up ? { ...(await readRemote() || {}), lid: lidState() } : null,
     phone: { on: !!(prefs.phone && streamer), configured: !!CONFIG.supabaseUrl, link: prefs.phone ? phoneLink(true) : null, watchLink: prefs.phone ? phoneLink(false) : null, expires: prefs.phoneLinkAt ? prefs.phoneLinkAt + LINK_HOURS * 3600_000 : null, qr: prefs.phone ? await QRCode.toDataURL(phoneLink(true), { margin: 1, width: 260 }) : null },
   };
 });
@@ -221,6 +320,10 @@ ipcMain.handle('stopPhones', async () => { try { await fetch(`${BASE}/api/stop`,
 ipcMain.handle('phone', (_e, on) => { if (on) startPhone(); else stopPhone(); return true; });
 ipcMain.handle('phoneNewLinks', () => { newLinks(); if (prefs.phone) startPhone(); return true; });
 ipcMain.handle('wall', () => openWall());
+ipcMain.handle('remote', async (_e, on) => { const r = await helperApi('/api/remote', { on: !!on }); remoteOn = !!r.on; keepAwake(); return r; });
+ipcMain.handle('remoteNew', () => helperApi('/api/remote/new', {}));
+ipcMain.handle('lid', async (_e, allow) => { await allowLid(!!allow); return lidState(); });
+ipcMain.handle('copy', (_e, t) => { clipboard.writeText(String(t || '')); return true; });
 ipcMain.handle('open', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
 function createWindow() {
@@ -292,6 +395,8 @@ function buildMenu() {
 app.whenReady().then(() => {
   buildMenu();
   try { prefs = JSON.parse(readFileSync(prefsFile(), 'utf8')); } catch { prefs = {}; }
+  // Every start turns lid-closed awake off first, then decides again once Remote mode is known.
+  if (lidAllowed()) setDisableSleep(false);
   createWindow();
   startHelper();
   app.on('activate', () => { if (!win || win.isDestroyed()) createWindow(); else win.show(); });
@@ -299,4 +404,9 @@ app.whenReady().then(() => {
   powerMonitor.on('suspend', () => { fetch(`${BASE}/api/stop`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: '{}' }).catch(() => {}); });
 });
 app.on('window-all-closed', () => { /* keep running so the AI and the phone link stay connected; quit from the menu */ });
-app.on('before-quit', () => { stopHelper(); });
+app.on('before-quit', () => {
+  stopHelper();
+  // Quitting always lets the Mac sleep again.
+  if (awakeId !== null) { powerSaveBlocker.stop(awakeId); awakeId = null; }
+  if (lidAllowed()) setDisableSleep(false);
+});

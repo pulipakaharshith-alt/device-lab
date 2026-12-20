@@ -46,8 +46,24 @@ git(root, 'init', '-q', '--bare', remote);
 git(site, 'remote', 'add', 'origin', remote);
 
 const procs = [];
+
+/* ---------- a stand-in for the remote-mode relay (server/remote) ---------- */
+const relay = { hello: null, queue: [], results: [], links: 0 };
+const RELAY = 4955;
+const relayServer = (await import('node:http')).createServer(async (req, res) => {
+  let body = ''; for await (const c of req) body += c;
+  const send = (o, st = 200) => { res.writeHead(st, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+  const authed = req.headers['x-link-id'] === '00000000-0000-0000-0000-000000000001' && req.headers.authorization === 'Bearer mac-key';
+  if (req.url === '/link' && req.method === 'POST') { relay.links++; return send({ link_id: '00000000-0000-0000-0000-000000000001', mac_key: 'mac-key', connector_url: `http://127.0.0.1:${RELAY}/c/secret/mcp` }); }
+  if (!authed) return send({ error: 'bad key' }, 401);
+  if (req.url === '/mac/hello') { relay.hello = JSON.parse(body); return send({ ok: true }); }
+  if (req.url.startsWith('/mac/next')) { const end = Date.now() + 2000; while (!relay.queue.length && Date.now() < end) await sleep(50); return send({ calls: relay.queue.splice(0) }); }
+  if (req.url === '/mac/result') { relay.results.push(JSON.parse(body)); return send({ ok: true }); }
+  if (req.url === '/link/rotate') return send({ connector_url: `http://127.0.0.1:${RELAY}/c/secret2/mcp` });
+  send({ error: 'not found' }, 404);
+}).listen(RELAY, '127.0.0.1');
 function startLab(project, port) {
-  const p = spawn(process.execPath, [LAB, 'start', '--mock', '--project', project, '--port', String(port), '--phones', '1'], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, DEVICE_LAB_GH_TOKEN: '' } });
+  const p = spawn(process.execPath, [LAB, 'start', '--mock', '--project', project, '--port', String(port), '--phones', '1'], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, DEVICE_LAB_GH_TOKEN: '', DEVICE_LAB_REMOTE_API: `http://127.0.0.1:${RELAY}`, DEVICE_LAB_REMOTE_STORE: join(root, `remote-${port}.json`) } });
   let log = ''; p.stdout.on('data', d => log += d); p.stderr.on('data', d => log += d);
   procs.push(p); p.log = () => log;
   return p;
@@ -226,7 +242,7 @@ await check('MCP: connect and list every tool', async () => {
   mcpSid = null;
   await mcp(P, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '1' } });
   const { tools } = await mcp(P, 'tools/list');
-  const want = ['get_context', 'save_note', 'remember', 'update_brief', 'start_website', 'website_screenshot', 'website_logs', 'open_website_on_phones', 'lab_status', 'boot_devices', 'screenshot', 'tap', 'type_text', 'logs', 'wait_for_user', 'git_push', 'list_templates', 'use_template', 'room_messages', 'room_send'];
+  const want = ['get_context', 'save_note', 'remember', 'update_brief', 'start_website', 'website_screenshot', 'website_logs', 'open_website_on_phones', 'lab_status', 'boot_devices', 'screenshot', 'tap', 'type_text', 'logs', 'wait_for_user', 'git_push', 'list_templates', 'use_template', 'room_messages', 'room_send', 'get_watch_link'];
   const missing = want.filter(n => !tools.some(t => t.name === n));
   ok(!missing.length, `missing tools: ${missing.join(', ')}`);
 });
@@ -263,6 +279,28 @@ await check('MCP: git_push leaves .env out', async () => {
   const r = await tool(P, 'git_push', { message: 'e2e footer' });
   ok(/Pushed|pushed/.test(r.content[0].text), r.content[0].text.slice(0, 200));
   ok(!git(remote, 'ls-tree', '-r', '--name-only', 'HEAD').split('\n').includes('.env'), '.env was pushed');
+});
+await check('Remote mode: Claude on the phone reaches the lab through the relay', async () => {
+  const post = (path, b) => fetch(`http://127.0.0.1:${P}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
+  const on = await post('/api/remote', { on: true });
+  ok(on.on && /\/c\/secret\/mcp$/.test(on.url || ''), `no connector link: ${JSON.stringify(on)}`);
+  await until(() => relay.hello?.tools?.some(t => t.name === 'website_screenshot'), 'the Mac did not send its tools to the relay');
+  const call = (id, name, args, sid = '') => relay.queue.push({ id, session_id: sid, method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }) });
+  relay.queue.push({ id: 1, method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'claude-ai' } } }) });
+  const init = await until(() => relay.results.find(r => r.id === 1), 'initialize did not come back');
+  const sid = init.headers['mcp-session-id']; ok(sid, 'no session id');
+  call(2, 'website_screenshot', { view: 'phone' }, sid);
+  const shot = await until(() => relay.results.find(r => r.id === 2), 'screenshot did not come back');
+  ok(JSON.parse(shot.body).result.content.some(c => c.type === 'image'), 'no picture in the remote screenshot');
+  // wait_for_user is kept short enough for the relay (asked for 300 s, answers well before).
+  const t = Date.now(); call(3, 'wait_for_user', { seconds: 300 }, sid);
+  await post('/api/steer', { text: 'make it blue' });
+  await until(() => relay.results.find(r => r.id === 3), 'wait_for_user did not come back');
+  ok(Date.now() - t < 20_000, 'wait_for_user took too long');
+  const ev = await (await fetch(`http://127.0.0.1:${P}/api/status`)).json();
+  ok(ev.remote?.on && ev.remote.connected, 'status does not show Remote mode connected');
+  const nw = await post('/api/remote/new', {}); ok(/secret2/.test(nw.url), 'new link not used');
+  const off = await post('/api/remote', { on: false }); ok(!off.on && !off.url, 'Remote mode did not turn off');
 });
 await check('MCP: git_push stops when a secret file is already in a commit it would upload', async () => {
   // Someone commits .env outside Device lab: the next push must not upload it with the history.
@@ -347,7 +385,7 @@ await check('Setup window: website needs only Node and Git; phone setup is optio
       { id: 'disk', title: 'Free disk space', group: 'phones', optional: true, ok: true, detail: '80 GB free' },
     ];
     window.__calls = [];
-    window.__state = { checks, helper: { up: true, kind: null }, project: null, recent: [{ dir: '/Users/a/Device Lab/shop', name: 'shop' }], workDir: '/Users/a/Device Lab', agents: [{ id: 'claude-code', name: 'Claude Code', present: true, connected: false }], phone: { configured: true, on: false }, phones: { n: 1 }, github: { configured: true, login: null } };
+    window.__state = { checks, helper: { up: true, kind: null }, project: null, recent: [{ dir: '/Users/a/Device Lab/shop', name: 'shop' }], workDir: '/Users/a/Device Lab', agents: [{ id: 'claude-code', name: 'Claude Code', present: true, connected: false }], phone: { configured: true, on: false }, phones: { n: 1 }, github: { configured: true, login: null }, remote: { on: false, lid: { mac: true, allowed: false } } };
     const call = (n, ret) => async (...a) => { window.__calls.push([n, ...a]); return typeof ret === 'function' ? ret(...a) : ret; };
     window.lab = {
       state: async () => window.__state, onProgress() {}, onHelper() {},
@@ -359,6 +397,9 @@ await check('Setup window: website needs only Node and Git; phone setup is optio
       phoneNewLinks: call('phoneNewLinks'),
       ghLogin: call('ghLogin', () => { window.__state.github = { configured: true, login: null, pending: { userCode: 'ABCD-1234', uri: 'https://github.com/login/device' } }; }),
       ghCancel: call('ghCancel'), ghLogout: call('ghLogout'), ghRepos: call('ghRepos', []),
+      remote: call('remote', on => { window.__state.remote = on ? { on: true, connected: true, url: 'https://relay/c/abc/mcp', lid: window.__state.remote.lid } : { on: false, lid: window.__state.remote.lid }; return window.__state.remote; }),
+      remoteNew: call('remoteNew'), copy: call('copy', true),
+      lid: call('lid', allow => { window.__state.remote.lid = { mac: true, allowed: allow, on: allow, why: '' }; }),
     };
   });
   await p3.goto(pathToFileURL(SETUP).href);
@@ -384,9 +425,18 @@ await check('Setup window: website needs only Node and Git; phone setup is optio
   await until(() => p3.locator('#phoneNew').isVisible(), 'phone links not shown');
   await p3.locator('#phoneNew').click(); await p3.locator('#phoneOff').click();
   await p3.locator('[data-phones="2"]').click();
+  await p3.locator('#remoteOn').click();
+  await until(() => p3.locator('#remote .link').textContent().then(t => t.includes('/c/abc/mcp')), 'remote link not shown');
+  await p3.locator('#remoteCopy').click();
+  await p3.locator('#lidOn').click();
+  await until(() => p3.locator('#lidOff').isVisible(), 'lid-closed state not shown');
+  p3.once('dialog', d => d.accept()); await p3.locator('#remoteNew').click();
+  await sleep(200);
+  await p3.locator('#remoteOff').click();
+  await until(() => p3.locator('#remoteOn').isVisible(), 'Remote mode did not turn off');
   await sleep(300);
   const calls = (await p3.evaluate(() => window.__calls)).map(c => c[0]);
-  for (const n of ['fix', 'newApp', 'wall', 'use', 'clone', 'connect', 'ghLogin', 'ghCancel', 'phone', 'phoneNewLinks', 'phones']) ok(calls.includes(n), `button for ${n} did nothing`);
+  for (const n of ['fix', 'newApp', 'wall', 'use', 'clone', 'connect', 'ghLogin', 'ghCancel', 'phone', 'phoneNewLinks', 'phones', 'remote', 'remoteNew', 'copy', 'lid']) ok(calls.includes(n), `button for ${n} did nothing`);
   ok(!errs.length, errs.join(' | '));
   await p3.close();
 });
@@ -399,4 +449,5 @@ if (!KEEP) rmSync(root, { recursive: true, force: true }); else console.log(`Pro
 const failed = results.filter(r => !r[0]);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
 if (failed.length) for (const p of procs) if (/Error|error/.test(p.log())) console.log('\nHelper log (last lines):\n' + p.log().split('\n').slice(-15).join('\n'));
+relayServer.close();
 process.exit(failed.length ? 1 : 0);

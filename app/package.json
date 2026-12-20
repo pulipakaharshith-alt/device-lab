@@ -1,7 +1,7 @@
 {
   "name": "device-lab",
   "productName": "Device Lab",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Watch your AI build your website live at every screen size.",
   "type": "module",
   "main": "main.mjs",
