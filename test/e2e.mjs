@@ -62,8 +62,34 @@ const relayServer = (await import('node:http')).createServer(async (req, res) =>
   if (req.url === '/link/rotate') return send({ connector_url: `http://127.0.0.1:${RELAY}/c/secret2/mcp` });
   send({ error: 'not found' }, 404);
 }).listen(RELAY, '127.0.0.1');
-function startLab(project, port) {
-  const p = spawn(process.execPath, [LAB, 'start', '--mock', '--project', project, '--port', String(port), '--phones', '1'], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, DEVICE_LAB_GH_TOKEN: '', DEVICE_LAB_REMOTE_API: `http://127.0.0.1:${RELAY}`, DEVICE_LAB_REMOTE_STORE: join(root, `remote-${port}.json`) } });
+/* ---------- a stand-in for GitHub's API (pull requests and the screens branch) ---------- */
+const gh = { calls: [], refs: {}, n: 0, prs: [] };
+const GH = 4956;
+const ghServer = (await import('node:http')).createServer(async (req, res) => {
+  let body = ''; for await (const c of req) body += c;
+  const b = body ? JSON.parse(body) : {};
+  gh.calls.push({ method: req.method, url: req.url, body: b, auth: req.headers.authorization });
+  const send = (o, st = 200) => { res.writeHead(st, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+  const u = req.url.replace(/^\/repos\/me\/prsite/, '');
+  if (req.method === 'GET' && u === '') return send({ default_branch: 'main' });
+  if (req.method === 'GET' && u.startsWith('/git/ref/heads/')) { const r = gh.refs[u.slice(15)]; return r ? send({ object: { sha: r } }) : send({ message: 'Not Found' }, 404); }
+  if (req.method === 'GET' && u.startsWith('/git/commits/')) return send({ tree: { sha: 'tree-' + u.slice(13) } });
+  if (req.method === 'POST' && u === '/git/blobs') return send({ sha: 'blob' + ++gh.n });
+  if (req.method === 'POST' && u === '/git/trees') return send({ sha: 'tree' + ++gh.n });
+  if (req.method === 'POST' && u === '/git/commits') return send({ sha: 'commit' + ++gh.n });
+  if (req.method === 'POST' && u === '/git/refs') { gh.refs[b.ref.replace('refs/heads/', '')] = b.sha; return send({}); }
+  if (req.method === 'PATCH' && u.startsWith('/git/refs/heads/')) { gh.refs[u.slice(16)] = b.sha; return send({}); }
+  if (req.method === 'POST' && u === '/pulls') {
+    if (gh.prs.some(p => p.head === b.head)) return send({ message: 'A pull request already exists' }, 422);
+    const pr = { number: gh.prs.length + 1, head: b.head, html_url: `https://github.com/me/prsite/pull/${gh.prs.length + 1}` }; gh.prs.push(pr); return send(pr, 201);
+  }
+  if (req.method === 'GET' && u.startsWith('/pulls?')) return send(gh.prs.filter(p => u.includes(encodeURIComponent('me:' + p.head))));
+  if (req.method === 'POST' && /^\/issues\/\d+\/comments$/.test(u)) return send({}, 201);
+  send({ message: 'Not Found' }, 404);
+}).listen(GH, '127.0.0.1');
+
+function startLab(project, port, env = {}) {
+  const p = spawn(process.execPath, [LAB, 'start', '--mock', '--project', project, '--port', String(port), '--phones', '1'], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, DEVICE_LAB_GH_TOKEN: '', DEVICE_LAB_REMOTE_API: `http://127.0.0.1:${RELAY}`, DEVICE_LAB_REMOTE_STORE: join(root, `remote-${port}.json`), ...env } });
   let log = ''; p.stdout.on('data', d => log += d); p.stderr.on('data', d => log += d);
   procs.push(p); p.log = () => log;
   return p;
@@ -242,7 +268,7 @@ await check('MCP: connect and list every tool', async () => {
   mcpSid = null;
   await mcp(P, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '1' } });
   const { tools } = await mcp(P, 'tools/list');
-  const want = ['get_context', 'save_note', 'remember', 'update_brief', 'start_website', 'website_screenshot', 'website_logs', 'open_website_on_phones', 'lab_status', 'boot_devices', 'screenshot', 'tap', 'type_text', 'logs', 'wait_for_user', 'git_push', 'list_templates', 'use_template', 'room_messages', 'room_send', 'get_watch_link'];
+  const want = ['get_context', 'save_note', 'remember', 'update_brief', 'start_website', 'website_screenshot', 'website_logs', 'open_website_on_phones', 'lab_status', 'boot_devices', 'screenshot', 'tap', 'type_text', 'logs', 'wait_for_user', 'git_push', 'list_templates', 'use_template', 'room_messages', 'room_send', 'get_watch_link', 'open_pull_request'];
   const missing = want.filter(n => !tools.some(t => t.name === n));
   ok(!missing.length, `missing tools: ${missing.join(', ')}`);
 });
@@ -301,6 +327,39 @@ await check('Remote mode: Claude on the phone reaches the lab through the relay'
   ok(ev.remote?.on && ev.remote.connected, 'status does not show Remote mode connected');
   const nw = await post('/api/remote/new', {}); ok(/secret2/.test(nw.url), 'new link not used');
   const off = await post('/api/remote', { on: false }); ok(!off.on && !off.url, 'Remote mode did not turn off');
+});
+await check('Pull request: own branch, pushed, with desktop, tablet and phone screens in the description', async () => {
+  const pro = join(root, 'prsite'), bare = join(root, 'prsite.git');
+  mkdirSync(pro);
+  writeFileSync(join(pro, 'index.html'), '<!doctype html><title>PR</title><h1>Before</h1>\n');
+  git(pro, 'init', '-q', '-b', 'main'); git(pro, 'config', 'user.email', 'e2e@example.com'); git(pro, 'config', 'user.name', 'e2e');
+  git(pro, 'add', '-A'); git(pro, 'commit', '-qm', 'first');
+  git(root, 'init', '-q', '--bare', bare); git(pro, 'remote', 'add', 'origin', bare); git(pro, 'push', '-q', '-u', 'origin', 'main');
+  const R = 4951;
+  startLab(pro, R, { DEVICE_LAB_GH_TOKEN: 'test-token', DEVICE_LAB_GH_API: `http://127.0.0.1:${GH}`, DEVICE_LAB_GH_REPO: 'me/prsite' });
+  await until(() => api(R, '/api/status').then(s => s.lab), 'pr lab did not start');
+  await api(R, '/api/website/start', {});
+  writeFileSync(join(pro, 'index.html'), '<!doctype html><title>PR</title><h1>After</h1>\n');
+  mcpSid = null;
+  await mcp(R, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '1' } });
+  const r = await tool(R, 'open_pull_request', { title: 'New heading', description: 'Changes the heading.' });
+  const out = r.content?.[0]?.text ?? JSON.stringify(r);
+  ok(/pull\/1/.test(out), `no pull request link: ${out.slice(0, 300)}`);
+  ok(git(pro, 'branch', '--show-current') === 'device-lab/new-heading', 'not on its own branch');
+  ok(git(bare, 'log', '-1', '--format=%s', 'device-lab/new-heading') === 'New heading', 'branch not pushed');
+  ok(git(bare, 'log', '-1', '--format=%s', 'main') === 'first', 'main should not change');
+  const prCall = gh.calls.find(c => c.method === 'POST' && c.url.endsWith('/pulls'));
+  ok(prCall.body.base === 'main' && prCall.body.head === 'device-lab/new-heading', 'wrong base or head');
+  for (const v of ['Desktop', 'Tablet', 'Phone']) ok(prCall.body.body.includes(`![${v}`), `no ${v} screen in the description`);
+  ok(prCall.body.body.startsWith('Changes the heading.'), 'description missing');
+  ok(gh.calls.filter(c => c.url.endsWith('/git/blobs')).length === 3, 'three screenshots not uploaded');
+  ok(gh.refs['device-lab-screens'], 'screens branch not made');
+  ok(gh.calls.every(c => c.auth === 'Bearer test-token'), 'GitHub login not used');
+  // Again on the same branch: pushed, and the new screens go to the open pull request as a comment.
+  writeFileSync(join(pro, 'index.html'), '<!doctype html><title>PR</title><h1>After, again</h1>\n');
+  const r2 = await tool(R, 'open_pull_request', { title: 'Tweak heading' });
+  ok(/#1/.test(r2.content[0].text) && gh.calls.some(c => /\/issues\/1\/comments$/.test(c.url)), 'second call did not update the open pull request');
+  ok(gh.calls.filter(c => c.method === 'PATCH').length === 1, 'screens branch not moved forward');
 });
 await check('MCP: git_push stops when a secret file is already in a commit it would upload', async () => {
   // Someone commits .env outside Device lab: the next push must not upload it with the history.
@@ -449,5 +508,5 @@ if (!KEEP) rmSync(root, { recursive: true, force: true }); else console.log(`Pro
 const failed = results.filter(r => !r[0]);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
 if (failed.length) for (const p of procs) if (/Error|error/.test(p.log())) console.log('\nHelper log (last lines):\n' + p.log().split('\n').slice(-15).join('\n'));
-relayServer.close();
+relayServer.close(); ghServer.close();
 process.exit(failed.length ? 1 : 0);

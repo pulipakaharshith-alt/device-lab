@@ -329,6 +329,7 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI
   <ul class="files" id="files"></ul>
   <label for="msg">Commit message</label>
   <input type="text" id="msg" value="Book button and class list polish">
+  <label class="pf" style="margin-top:12px"><input type="checkbox" id="asPr"> <span>Open a pull request with screens of the website at every width</span></label>
   <div class="out" id="pushOut" hidden></div>
   <div class="row"><button class="btn ghost" id="pushClose" type="button">Cancel</button><button class="btn dark" id="pushGo" type="button">Push</button></div>
 </div></div>
@@ -1155,13 +1156,16 @@ $('#pushGo').addEventListener('click', async () => {
   $('#pushGo').disabled = true;
   if (st.live) {
     const files = [...document.querySelectorAll('#files input:checked')].map(i => i.value);
-    const r = await api('/api/push', document.querySelector('#files input') ? {message, files} : {message});
+    const pr = $('#asPr').checked;
+    if (pr) { $('#pushOut').hidden = false; $('#pushOut').textContent = 'Pushing and taking screens…'; }
+    const r = await api(pr ? '/api/pr' : '/api/push', document.querySelector('#files input') ? {message, files} : {message});
     $('#pushOut').hidden = false; $('#pushOut').textContent = r ? r.output : 'The helper did not answer.';
+    if (r?.url) { const a = document.createElement('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the pull request'; a.style.display = 'block'; a.style.marginTop = '8px'; $('#pushOut').append(a); }
     $('#pushGo').disabled = false; return;
   }
   $('#pushDlg').hidden = true;
   const sha = Math.random().toString(16).slice(2, 9);
-  log('ok', 'Pushed ' + st.changed.size + ' files to GitHub · main · ' + sha + ' (demo, nothing was sent)');
+  log('ok', ($('#asPr').checked ? 'Opened a pull request with desktop, tablet and phone screens · ' : 'Pushed ' + st.changed.size + ' files to GitHub · main · ') + sha + ' (demo, nothing was sent)');
   st.changed.clear();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#agentDlg').hidden = true; $('#pushDlg').hidden = true; closePop(); } });

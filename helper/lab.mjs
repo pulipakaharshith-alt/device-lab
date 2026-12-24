@@ -28,6 +28,7 @@ import * as github from './github.mjs';
 import { listTemplates, templateFile, useTemplate } from './templates.mjs';
 import { createRoomHost } from './room.mjs';
 import { createRemote } from './remote.mjs';
+import { createPullRequests } from './pr.mjs';
 
 // The GitHub login from the Mac app (Sign in with GitHub). Taken out of the environment at once so the
 // dev servers, builds and scripts this helper starts never inherit it; only git push uses it, per command.
@@ -554,6 +555,7 @@ function start() {
   roomHost = createRoomHost({ project: PROJECT, web, state, emit, files: { brief: BRIEF, notes: NOTES, memoryText } });
   roomHost.load().catch(() => {});
   lab.room = roomHost;
+  lab.pr = createPullRequests({ project: PROJECT, run, git, gitPush, web, emit, token: GH_TOKEN, github });
   const mcp = createMcp(lab);
   const remote = createRemote(lab, mcp);
   lab.remote = remote;
@@ -666,6 +668,7 @@ function start() {
       }
       if (p === '/api/steer') { const t = String(b.text || '').trim(); if (t) { queue(t); emit('user', t); remember('request', t, 'User').catch(() => {}); } return send(res, 200, { ok: true }); }
       if (p === '/api/pause') { state.paused = !!b.paused; emit('user', state.paused ? 'Paused the AI' : 'Resumed the AI'); return send(res, 200, { ok: true, paused: state.paused }); }
+      if (p === '/api/pr') { try { return send(res, 200, await lab.pr.open({ title: b.message, body: b.body, files: Array.isArray(b.files) ? b.files : undefined, who: 'You' })); } catch (e) { return send(res, 200, { ok: false, output: e.message }); } }
       if (p === '/api/push') { const r = await gitPush(b.message, 'You', Array.isArray(b.files) ? b.files : undefined); return send(res, 200, r); }
       return send(res, 404, { error: 'Not found' });
     } catch (e) {

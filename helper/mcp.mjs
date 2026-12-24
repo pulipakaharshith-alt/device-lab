@@ -20,6 +20,7 @@ const INSTRUCTIONS = `Device lab shows the user your website or app live while y
 3. The user watches the screens. Their messages and the elements they click arrive appended to tool results under "From the user"; do those first.
 4. If a tool says you are paused, stop and call wait_for_user.
 5. When you have finished what was asked, call save_note, then do NOT end your turn: call wait_for_user to keep listening, because the user sends new requests from the device wall (they cannot reach you otherwise while you are idle). Handle each one, then wait again. Stop listening only when the user tells you to in chat, or after about 15 minutes with no message.
+5b. To ship work for review, use open_pull_request: its description shows the website at desktop, tablet and phone width. Give the user the link.
 6. When you hand over to another AI, call save_note with what you did, what is left and anything the next agent must know.
 7. GROUP CHAT: the user can start a group chat on the wall with friends and other AIs. When they ask what the room said, call room_messages; after you finish a change they asked for there, post one short line with room_send.`;
 
@@ -46,6 +47,7 @@ const TOOLS = [
   { name: 'logs', description: 'Recent app logs from a device (crashes, errors, console output).', inputSchema: { type: 'object', properties: { device_id: DEVICE }, required: ['device_id'] } },
   { name: 'wait_for_user', description: 'Wait for the user to send a message, click an element to change, or resume you. Use when paused, when you need their decision, and after finishing a task so you hear their next request from the device wall.', inputSchema: { type: 'object', properties: { seconds: { type: 'number', description: 'Up to 300. Default 90.' } } } },
   { name: 'git_push', description: 'Commit the project and push it to GitHub. Files that may hold keys or passwords (.env, *.pem, *.key, credentials.json and similar) are always left out.', inputSchema: { type: 'object', properties: { message: { type: 'string' } }, required: ['message'] } },
+  { name: 'open_pull_request', description: 'Commit the changes on their own branch, push it and open a GitHub pull request whose description shows the website at desktop, tablet and phone width. Use it instead of git_push when the user wants to review before the change goes live, or asks for a pull request. Calling it again on the same branch pushes the new work and adds fresh screens to the open pull request.', inputSchema: { type: 'object', properties: { title: { type: 'string', description: 'Short title, also the commit message.' }, description: { type: 'string', description: 'What changed and why, for the reviewer (Markdown).' } }, required: ['title'] } },
   { name: 'room_messages', description: 'Read the group chat for this project, where the user, their friends and other AIs talk about the website. With after (a message id) you get only newer messages; with wait (seconds, up to 25) it waits for the next one.', inputSchema: { type: 'object', properties: { after: { type: 'integer' }, wait: { type: 'integer' } } } },
   { name: 'get_watch_link', description: 'A link the user can open on their phone to watch the screens live (website at every width, phones), straight from the Mac. Give it to the user when they want to watch while you work.', inputSchema: { type: 'object', properties: {} } },
   { name: 'room_send', description: 'Say something in the group chat as yourself, for example what you just changed. Use @name to talk to a person or another AI. Everyone in the room sees fresh screenshots of the website automatically after your changes.', inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } },
@@ -141,6 +143,7 @@ export function createMcp(lab) {
       case 'get_watch_link': return ok(text(lab.state.watchLink
         ? `Live view (watch only): ${lab.state.watchLink}\nIt shows the screens live from the Mac. It stops working after a day or when the user makes new links.`
         : 'Live watching is off. Ask the user to press "Show QR code" under "Watch on your phone" in the Device lab app on their Mac. Meanwhile use website_screenshot to show them the screens here.'));
+      case 'open_pull_request': { const r = await lab.pr.open({ title: a.title, body: a.description, who: agent }); return r.ok ? ok(text(r.output)) : fail(r.output); }
       case 'git_push': { const r = await lab.gitPush(a.message, agent); return r.ok ? ok(text(r.output)) : fail(r.output); }
       default: return fail(`Unknown tool ${name}`);
     }
@@ -230,6 +233,7 @@ function describe(name, a) {
     case 'tap': return 'Tapping';
     case 'type_text': return `Typing "${String(a.text).slice(0, 40)}"`;
     case 'logs': return 'Reading app logs';
+    case 'open_pull_request': return `Opening a pull request: ${String(a.title).slice(0, 80)}`;
     case 'get_watch_link': return 'Getting the live view link';
     case 'git_push': return `Pushing to GitHub: ${String(a.message).slice(0, 80)}`;
     default: return name;

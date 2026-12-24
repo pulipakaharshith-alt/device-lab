@@ -156,7 +156,14 @@ screens at once (the simulators need Expo Go or your dev client installed).
 `get_context`, `save_note`, `remember`, `update_brief`, `lab_status`, `start_website`, `website_screenshot`
 (desktop, tablet, phone or all), `website_logs`, `open_website_on_phones`, `boot_devices`, `build_and_run`,
 `install_and_launch`, `open_url`, `screenshot` (one device or every device of a platform), `ui_tree`, `tap`,
-`type_text`, `logs`, `wait_for_user`, `git_push`.
+`type_text`, `logs`, `wait_for_user`, `git_push`, `open_pull_request`, `get_watch_link`, `room_messages`,
+`room_send`.
+
+`open_pull_request` commits the work on its own branch (`device-lab/<title>`), pushes it and opens a GitHub
+pull request whose description shows the website at desktop, tablet and phone width. The screenshots are kept
+in the same repo on a separate `device-lab-screens` branch, so they never mix with your app's history, and
+anyone who can see the repo can see them. Calling it again on the same branch pushes the new work and adds
+fresh screens to the open pull request as a comment.
 
 Whatever you type or click on the wall is added to the AI's next tool result. **Pause** makes every
 tool answer "paused" until you resume, so the AI stops at its next step.

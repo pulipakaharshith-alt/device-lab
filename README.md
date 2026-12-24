@@ -36,6 +36,7 @@ appears, and tell the AI what to fix by clicking on it.
 | **Start from a template** | 10 original portfolio and website templates. Pick one and your AI makes it yours. |
 | **Switch AIs freely** | Claude Code, Codex, Cursor and Antigravity share the same notes, so when one runs out of credits another carries on. |
 | **Push to GitHub** | Sign in with GitHub, untick anything you want to keep, push. Files like `.env` are never committed, and a push stops if one is already in a commit it would upload. |
+| **Pull requests with screens** | Tick **Open a pull request** when you push, or ask your AI to. The change goes on its own branch, and the pull request shows the website at desktop, tablet and phone width, so a reviewer sees it without running it. |
 | **Use it from Claude on your phone** | Remote mode: Claude on the web or the Claude app uses the lab on your Mac through a private link, with screenshots in the chat. The Mac can stay awake with the lid closed while plugged in. |
 | **Group chat with friends and their AIs** | Start a chat for your website, invite friends with a link and add any AI (Claude, ChatGPT, Grok, Gemini, Cursor, your own bot) with an API key, webhook or MCP. Every AI sees the screens and the project. |
 | **Watch from your phone** | Scan a QR code and see the wall on your phone, peer to peer. |
